@@ -4,11 +4,22 @@ import (
 	"bufio"
 	"encoding/binary"
 	"encoding/hex"
+	"fmt"
 	"io"
 	"log"
 	"net"
+	"time"
 
 	teltonika "github.com/layrz-software/teltonika-protocol"
+)
+
+const (
+	// loginTimeout bounds how long a new connection may take to send its IMEI.
+	loginTimeout = 10 * time.Second
+	// idleTimeout closes a connection that sends nothing for this long.
+	idleTimeout = 5 * time.Minute
+	// imeiLength is the only login length the protocol allows.
+	imeiLength = 15
 )
 
 // handle serves one device: it reads the IMEI login, accepts it, then reads
@@ -21,6 +32,7 @@ func handle(conn net.Conn) {
 	defer log.Printf("[%s] disconnected", remote)
 
 	r := bufio.NewReader(conn)
+	_ = conn.SetReadDeadline(time.Now().Add(loginTimeout))
 	imei, err := readLogin(r)
 	if err != nil {
 		log.Printf("[%s] login error: %v", remote, err)
@@ -36,7 +48,11 @@ func handle(conn net.Conn) {
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 0, 4096), teltonika.DefaultMaxFrame)
 	sc.Split(teltonika.NewFramer(teltonika.DefaultMaxFrame).SplitFunc())
-	for sc.Scan() {
+	for {
+		_ = conn.SetReadDeadline(time.Now().Add(idleTimeout))
+		if !sc.Scan() {
+			break
+		}
 		frame := sc.Bytes()
 		p, err := teltonika.Decode(frame)
 		if err != nil {
@@ -66,6 +82,10 @@ func readLogin(r *bufio.Reader) (string, error) {
 		return "", err
 	}
 	n := int(binary.BigEndian.Uint16(head))
+	if n != imeiLength {
+		// Reject before allocating: the length comes from an unauthenticated peer.
+		return "", fmt.Errorf("%w: login length is %d, want %d", teltonika.ErrBadIMEI, n, imeiLength)
+	}
 	packet := make([]byte, 2+n)
 	if _, err := io.ReadFull(r, packet); err != nil {
 		return "", err
