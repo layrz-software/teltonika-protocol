@@ -6,8 +6,10 @@ import (
 	"testing"
 )
 
-// FuzzDecode checks that Decode never panics and that whatever it accepts can
-// be encoded again and decodes to the same packet.
+// FuzzDecode checks that Decode never panics, that whatever it accepts can be
+// encoded again, and that the encoded (canonical) form is stable: it decodes
+// and encodes back to the same bytes. A frame outside the canonical form, such
+// as one whose Quantity fields differ, may come back different the first time.
 func FuzzDecode(f *testing.F) {
 	for _, frame := range vectors(f) {
 		f.Add(frame)
