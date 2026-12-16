@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-16
 
 ### Added
 
@@ -16,3 +16,5 @@ project adheres to [Semantic Versioning](https://semver.org/).
   IMEI login and record-count acknowledgement helpers (`EncodeIMEI`,
   `DecodeIMEI`, `EncodeAck`, `DecodeAck`).
 - Typed errors that all match `ErrBadData`.
+- Example TCP receiver under `example/` (its own Go module) that accepts the IMEI
+  login, decodes every frame and acknowledges AVL packets.

@@ -4,3 +4,6 @@ bin/
 coverage.txt
 coverage.txt
 coverage.out
+
+# Local working guide (task analysis, transcripts, samples with real identifiers)
+docs/
