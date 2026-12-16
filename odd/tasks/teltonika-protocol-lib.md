@@ -1,6 +1,6 @@
 # teltonika-protocol-lib
 
-Objective: Go library `github.com/layrz-software/teltonika-protocol` (package `teltonika`) that encodes and decodes the Teltonika data sending protocols. Branch: `feat/protocol-library` (from `development`). Delivery: `ask-on-risk`. Test runner: `make test` / `make cover` (go test -race, total coverage >= 90%).
+Objective: Go library `github.com/layrz-software/teltonika-protocol` (package `teltonika`) that encodes and decodes the Teltonika data sending protocols. Branch: `development`. Delivery: `ask-on-risk`. Test runner: `make test` / `make cover` (go test -race, total coverage >= 90%).
 
 ## Specs
 
