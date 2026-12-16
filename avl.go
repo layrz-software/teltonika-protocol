@@ -129,7 +129,7 @@ func decodeRecord(r *reader, lay avlLayout) (Record, error) {
 	if ms > math.MaxInt64 {
 		return rec, fmt.Errorf("%w: timestamp %d ms is out of range", ErrBadValue, ms)
 	}
-	rec.Timestamp = time.UnixMilli(int64(ms)).UTC() //nolint:gosec // checked above to fit in int64
+	rec.Timestamp = time.UnixMilli(int64(ms)).UTC()
 	rec.Priority = Priority(head[8])
 	rec.GPS = decodeGPS(head[9:])
 
