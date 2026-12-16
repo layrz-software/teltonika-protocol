@@ -123,10 +123,13 @@ func decodeRecord(r *reader, lay avlLayout) (Record, error) {
 	if err != nil {
 		return rec, err
 	}
-	// The wire carries an unsigned millisecond count; values above MaxInt64
-	// wrap to a negative time, which is as good as any other out-of-range date.
+	// The wire carries an unsigned millisecond count. Values above MaxInt64
+	// cannot be a time.Time and Encode would refuse them, so Decode does too.
 	ms := binary.BigEndian.Uint64(head[0:8])
-	rec.Timestamp = time.UnixMilli(int64(ms)).UTC() //nolint:gosec // wrap-around is acceptable for absurd dates
+	if ms > math.MaxInt64 {
+		return rec, fmt.Errorf("%w: timestamp %d ms is out of range", ErrBadValue, ms)
+	}
+	rec.Timestamp = time.UnixMilli(int64(ms)).UTC() //nolint:gosec // checked above to fit in int64
 	rec.Priority = Priority(head[8])
 	rec.GPS = decodeGPS(head[9:])
 
