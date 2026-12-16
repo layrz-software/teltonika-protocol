@@ -310,3 +310,30 @@ func TestGPRSEncodeErrors(t *testing.T) {
 	}
 	// The u32 limit of Size is not tested: it needs a 4 GiB payload.
 }
+
+func TestEncodeGPRSPayloadLimit(t *testing.T) {
+	// The body must fit a frame of DefaultMaxFrame bytes. Codec 12 has no extra
+	// fields, so the largest payload is maxBodyLen minus the 8 header bytes.
+	largest := maxBodyLen - gprsMinBody
+	ok := &GPRSPacket{CodecID: Codec12, Type: TypeCommand, Payload: make([]byte, largest)}
+	frame, err := ok.Encode()
+	if err != nil {
+		t.Fatalf("largest payload: %v", err)
+	}
+	if len(frame) != DefaultMaxFrame {
+		t.Fatalf("frame is %d bytes, want %d", len(frame), DefaultMaxFrame)
+	}
+	if _, err := Decode(frame); err != nil {
+		t.Fatalf("largest frame does not decode: %v", err)
+	}
+
+	tooBig := &GPRSPacket{CodecID: Codec12, Type: TypeCommand, Payload: make([]byte, largest+1)}
+	if _, err := tooBig.Encode(); !errors.Is(err, ErrInvalidPacket) || !errors.Is(err, ErrBadData) {
+		t.Fatalf("payload one byte over: err = %v, want ErrInvalidPacket", err)
+	}
+	// Codec 17 carries 19 extra bytes, so its limit is lower.
+	c17 := &GPRSPacket{CodecID: Codec17, Type: TypeResponse, Timestamp: time.Unix(1, 0), Payload: make([]byte, largest-19+1)}
+	if _, err := c17.Encode(); !errors.Is(err, ErrInvalidPacket) {
+		t.Fatalf("codec 17 one byte over: err = %v", err)
+	}
+}

@@ -18,12 +18,16 @@ const (
 	// included): 64 KiB. The specification limits packets to 1280 bytes
 	// (3000 over MQTT).
 	DefaultMaxFrame = 1 << 16
+
+	// maxBodyLen is the largest body (Codec ID through the second counter) that
+	// fits in a frame of DefaultMaxFrame bytes.
+	maxBodyLen = DefaultMaxFrame - headerLen - crcLen
 )
 
 // buildFrame wraps body (Codec ID through the second counter) with the
 // preamble, the data field length and the CRC-16.
 func buildFrame(body []byte) ([]byte, error) {
-	if len(body) < minBodyLen || int64(len(body)) > int64(DefaultMaxFrame)-headerLen-crcLen {
+	if len(body) < minBodyLen || len(body) > maxBodyLen {
 		return nil, fmt.Errorf("%w: body of %d bytes", ErrInvalidPacket, len(body))
 	}
 	frame := make([]byte, headerLen, headerLen+len(body)+crcLen)
