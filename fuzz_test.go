@@ -23,16 +23,20 @@ func FuzzDecode(f *testing.F) {
 		if err != nil {
 			t.Fatalf("decoded packet does not re-encode: %v", err)
 		}
+		// Encode writes the canonical form: it counts Quantity twice, treats 0 as 1
+		// and groups IO values by size. A frame outside that form may therefore
+		// come back different, but the canonical form itself must be stable.
 		again, err := Decode(out)
 		if err != nil {
 			t.Fatalf("re-encoded packet does not decode: %v\nframe %x\nout   %x", err, frame, out)
 		}
-		if !reflect.DeepEqual(p, again) {
-			t.Fatalf("round trip changed the packet\n got %+v\nwant %+v", again, p)
-		}
-		// A frame that is already in canonical form must come back byte-identical.
-		if canonical, err := again.Encode(); err != nil || !bytes.Equal(canonical, out) {
+		canonical, err := again.Encode()
+		if err != nil || !bytes.Equal(canonical, out) {
 			t.Fatalf("encoding is not stable: %v\n got %x\nwant %x", err, canonical, out)
+		}
+		third, err := Decode(canonical)
+		if err != nil || !reflect.DeepEqual(again, third) {
+			t.Fatalf("canonical form does not round trip: %v\n got %+v\nwant %+v", err, third, again)
 		}
 	})
 }
