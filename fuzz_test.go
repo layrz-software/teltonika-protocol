@@ -14,6 +14,9 @@ func FuzzDecode(f *testing.F) {
 	for _, frame := range vectors(f) {
 		f.Add(frame)
 	}
+	for _, frame := range loadHexFile(f, "testdata/anonymized_device_frames.hex") {
+		f.Add(frame)
+	}
 	f.Add([]byte{})
 	f.Add([]byte{0, 0, 0, 0, 0, 0, 0, 2, 0x08, 0x00, 0, 0, 0, 0})
 	f.Fuzz(func(t *testing.T, frame []byte) {

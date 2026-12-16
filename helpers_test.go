@@ -11,7 +11,13 @@ import (
 // vectors loads testdata/wiki_vectors.hex: name -> frame bytes.
 func vectors(t testing.TB) map[string][]byte {
 	t.Helper()
-	f, err := os.Open("testdata/wiki_vectors.hex")
+	return loadHexFile(t, "testdata/wiki_vectors.hex")
+}
+
+// loadHexFile parses a file of "<name> <hex>" lines; '#' starts a comment.
+func loadHexFile(t testing.TB, path string) map[string][]byte {
+	t.Helper()
+	f, err := os.Open(path) //nolint:gosec // test helper; callers pass fixed testdata paths
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -19,6 +25,7 @@ func vectors(t testing.TB) map[string][]byte {
 
 	out := map[string][]byte{}
 	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 0, 4096), 1<<20)
 	for sc.Scan() {
 		line := strings.TrimSpace(sc.Text())
 		if line == "" || strings.HasPrefix(line, "#") {
