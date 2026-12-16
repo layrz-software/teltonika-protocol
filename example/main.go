@@ -58,10 +58,10 @@ func serve(ctx context.Context, addr string) error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			go func() {
-				<-ctx.Done()
-				_ = conn.Close()
-			}()
+			// Close the connection on shutdown; stop releases the hook as soon as
+			// this connection ends, so nothing outlives it.
+			stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
+			defer stop()
 			handle(conn)
 		}()
 	}

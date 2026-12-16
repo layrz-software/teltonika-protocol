@@ -119,15 +119,17 @@ func (p *GPRSPacket) encodeBody() ([]byte, error) {
 		return nil, err
 	}
 	extra := layout.extraLen()
-	if int64(len(p.Payload))+int64(extra) > math.MaxUint32 {
+	// buildFrame rejects larger bodies anyway; checking here keeps the Size
+	// conversion below safe and avoids allocating an oversized buffer.
+	if len(p.Payload) > maxBodyLen-gprsMinBody-extra {
 		return nil, fmt.Errorf("%w: payload of %d bytes is too large", ErrInvalidPacket, len(p.Payload))
 	}
+	size := uint32(extra + len(p.Payload)) //nolint:gosec // bounded by maxBodyLen above
 	quantity := p.Quantity
 	if quantity == 0 {
 		quantity = 1
 	}
 
-	size := uint32(extra + len(p.Payload)) //nolint:gosec // checked above to fit in 32 bits
 	buf := make([]byte, 0, gprsMinBody+int(size))
 	buf = append(buf, byte(p.CodecID), quantity, byte(p.Type))
 	buf = binary.BigEndian.AppendUint32(buf, size)

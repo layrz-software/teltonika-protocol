@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-16
+
+### Changed
+
+- `Decode` now returns `ErrBadValue` for an AVL record whose timestamp does not
+  fit in a signed 64-bit millisecond count. It used to wrap to a negative time
+  that `Encode` then refused.
+- `Encode` rejects a GPRS payload that cannot fit in a frame of
+  `DefaultMaxFrame` bytes with `ErrInvalidPacket`, before allocating.
+
+### Fixed
+
+- `example/` no longer leaks a goroutine per connection, closes connections
+  that do not log in within 10 seconds or stay idle for 5 minutes, and rejects a
+  login length other than 15 before allocating a buffer.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
