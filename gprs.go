@@ -119,7 +119,7 @@ func (p *GPRSPacket) encodeBody() ([]byte, error) {
 		return nil, err
 	}
 	extra := layout.extraLen()
-	if uint64(len(p.Payload))+uint64(extra) > math.MaxUint32 {
+	if int64(len(p.Payload))+int64(extra) > math.MaxUint32 {
 		return nil, fmt.Errorf("%w: payload of %d bytes is too large", ErrInvalidPacket, len(p.Payload))
 	}
 	quantity := p.Quantity
@@ -136,7 +136,7 @@ func (p *GPRSPacket) encodeBody() ([]byte, error) {
 		if p.Timestamp.IsZero() || sec < 0 || sec > math.MaxUint32 {
 			return nil, fmt.Errorf("%w: %s needs a timestamp between 1970 and 2106", ErrInvalidPacket, p.CodecID)
 		}
-		buf = binary.BigEndian.AppendUint32(buf, uint32(sec)) //nolint:gosec // range checked above
+		buf = binary.BigEndian.AppendUint32(buf, uint32(sec))
 	}
 	if layout.imei {
 		packed, err := packIMEI(p.IMEI)

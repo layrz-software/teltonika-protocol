@@ -22,7 +22,7 @@ func EncodeIMEI(imei string) ([]byte, error) {
 	if err := checkIMEI(imei); err != nil {
 		return nil, err
 	}
-	out := binary.BigEndian.AppendUint16(make([]byte, 0, 2+len(imei)), uint16(len(imei)))
+	out := binary.BigEndian.AppendUint16(make([]byte, 0, 2+len(imei)), imeiLen)
 	return append(out, imei...), nil
 }
 

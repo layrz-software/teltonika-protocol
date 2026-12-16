@@ -140,7 +140,7 @@ func decodeRecord(r *reader, lay avlLayout) (Record, error) {
 		if err != nil {
 			return rec, err
 		}
-		rec.Generation = Generation(g)
+		rec.Generation = Generation(g) //nolint:gosec // g was read as one byte
 	}
 	total, err := r.uint(lay.countLen, "io count")
 	if err != nil {
@@ -162,7 +162,7 @@ func decodeRecord(r *reader, lay avlLayout) (Record, error) {
 	}
 	// The wiki defines N as the sum of the fixed groups; some devices also
 	// count the NX elements, so Codec 8 Extended accepts both.
-	if int(total) != fixed && !(lay.variableGroup && int(total) == fixed+nx) {
+	if int(total) != fixed && (!lay.variableGroup || int(total) != fixed+nx) {
 		return rec, fmt.Errorf("%w: io count is %d, groups hold %d", ErrCountMismatch, total, fixed)
 	}
 	return rec, nil
@@ -284,7 +284,7 @@ func appendRecord(buf []byte, lay avlLayout, r *Record) ([]byte, error) {
 		}
 		switch {
 		case g >= 0:
-			groups[g] = append(groups[g], e)
+			groups[g] = append(groups[g], e) //nolint:gosec // g indexes fixedSizes, which has as many entries as groups
 		case len(e.Value) == 0:
 			return nil, fmt.Errorf("%w: io %d has an empty value", ErrInvalidPacket, e.ID)
 		case !lay.variableGroup:
@@ -310,7 +310,7 @@ func appendRecord(buf []byte, lay avlLayout, r *Record) ([]byte, error) {
 		return nil, fmt.Errorf("%w: %d variable-length io elements, at most %d", ErrInvalidPacket, len(nx), maxCount(lay.countLen))
 	}
 
-	buf = binary.BigEndian.AppendUint64(buf, uint64(ms)) //nolint:gosec // ms >= 0 checked above
+	buf = binary.BigEndian.AppendUint64(buf, uint64(ms))
 	buf = append(buf, byte(r.Priority))
 	buf, err := appendGPS(buf, r.GPS)
 	if err != nil {
