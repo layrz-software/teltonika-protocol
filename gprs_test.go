@@ -148,8 +148,15 @@ func TestGPRSEncodeFromStruct(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := back.(*GPRSPacket); got.CodecID != p.CodecID || !bytes.Equal(got.Payload, p.Payload) || got.IMEI != p.IMEI || got.GNSS != p.GNSS {
-				t.Fatalf("round trip %+v, want %+v", got, p)
+			want := p
+			if want.Quantity == 0 {
+				want.Quantity = 1 // Encode treats 0 as 1
+			}
+			if len(want.Payload) == 0 {
+				want.Payload = []byte{} // Decode returns an empty slice, not nil
+			}
+			if got := back.(*GPRSPacket); !reflect.DeepEqual(got, &want) {
+				t.Fatalf("round trip %+v, want %+v", got, &want)
 			}
 		})
 	}
