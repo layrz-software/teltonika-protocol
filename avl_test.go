@@ -208,11 +208,10 @@ func TestAVLDecodeSemantics(t *testing.T) {
 	if err != nil || p.Records[0].Priority != 7 {
 		t.Errorf("priority 7: %+v, %v", p, err)
 	}
-	// Zero-length NX values are tolerated on decode.
+	// Zero-length NX values cannot be re-encoded, so Decode refuses them.
 	z := mustHex(t, "8E01"+"0000000000000000"+"00"+zeroGPS+"0000"+"0000"+"0000"+"0000"+"0000"+"0000"+"0001"+"00010000"+"01")
-	p, err = decodeAVL(Codec8Extended, z)
-	if err != nil || len(p.Records[0].IO) != 1 || len(p.Records[0].IO[0].Value) != 0 {
-		t.Errorf("zero-length NX: %+v, %v", p, err)
+	if _, err = decodeAVL(Codec8Extended, z); !errors.Is(err, ErrBadValue) || !errors.Is(err, ErrBadData) {
+		t.Errorf("zero-length NX: err = %v, want ErrBadValue", err)
 	}
 }
 
@@ -367,16 +366,5 @@ func TestAVLDecodeNXPrefixesAndCodec(t *testing.T) {
 	}
 	if _, err := decodeAVL(Codec12, body); !errors.Is(err, ErrUnknownCodec) || !errors.Is(err, ErrBadData) {
 		t.Fatalf("Codec12: err = %v, want ErrUnknownCodec", err)
-	}
-}
-
-func TestDecodeRejectsEmptyVariableIOValue(t *testing.T) {
-	// One Codec 8E record whose only IO is an NX element with length 0.
-	rec := "0000016B412CEE00" + "01" + "000000000000000000000000000000" +
-		"0000" + "0000" + "0000" + "0000" + "0000" + "0000" + "0001" + "00AA" + "0000"
-	body := mustHex(t, "8E 01 "+rec+" 01")
-	_, err := decodeAVL(Codec8Extended, body)
-	if !errors.Is(err, ErrBadValue) || !errors.Is(err, ErrBadData) {
-		t.Fatalf("err = %v, want ErrBadValue", err)
 	}
 }
