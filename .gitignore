@@ -1,0 +1,6 @@
+bin/
+*.test
+*.out
+coverage.txt
+coverage.txt
+coverage.out
