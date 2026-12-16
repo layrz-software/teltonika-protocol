@@ -36,3 +36,32 @@ func FuzzDecode(f *testing.F) {
 		}
 	})
 }
+
+// FuzzFramer checks that Framer.Split never panics, never claims more bytes than
+// it was given and only returns tokens that start like a data frame.
+func FuzzFramer(f *testing.F) {
+	for _, frame := range vectors(f) {
+		f.Add(frame, false)
+		f.Add(frame[:len(frame)/2], true)
+	}
+	f.Add([]byte{0, 0, 0}, true)
+	f.Fuzz(func(t *testing.T, data []byte, atEOF bool) {
+		fr := NewFramer(DefaultMaxFrame)
+		adv, tok, err := fr.Split(data, atEOF)
+		if err != nil {
+			if adv != 0 || tok != nil {
+				t.Fatalf("error with progress: %d, %v, %v", adv, tok, err)
+			}
+			return
+		}
+		if adv < 0 || adv > len(data) {
+			t.Fatalf("advance %d out of range for %d bytes", adv, len(data))
+		}
+		if tok == nil {
+			return
+		}
+		if !bytes.Equal(tok, data[:adv]) || len(tok) < headerLen+minBodyLen+crcLen || !bytes.Equal(tok[:preambleLen], make([]byte, preambleLen)) {
+			t.Fatalf("bad token % X for % X", tok, data)
+		}
+	})
+}
