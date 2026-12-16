@@ -1,0 +1,17 @@
+name: Dependabot auto-merge
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+
+jobs:
+
+  automerge:
+    uses: layrz-software/layrz-actions/.github/workflows/dependabot-automerge.yaml@v1
+
+    secrets:
+      app-client-id: ${{ secrets.BOT_APP_ID }}
+      app-private-key: ${{ secrets.BOT_PRIVATE_KEY }}

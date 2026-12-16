@@ -1,0 +1,48 @@
+version: 2
+
+registries:
+
+  github-git:
+    type: git
+    url: https://github.com
+    username: x-access-token
+    password: ${{ secrets.DEPENDABOT_GH_TOKEN }}
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    target-branch: development
+
+    schedule:
+      interval: weekly
+
+    commit-message:
+      prefix: chore(deps)
+    registries: [github-git]
+
+    groups:
+
+      go-deps:
+        update-types: [minor, patch]
+
+      go-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: development
+
+    schedule:
+      interval: weekly
+
+    commit-message:
+      prefix: chore(deps)
+
+    groups:
+
+      actions-deps:
+        update-types: [minor, patch]
+
+      actions-security:
+        applies-to: security-updates
+        patterns: ['*']

@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format is
+based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
+project adheres to [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Encoder and decoder for the Teltonika AVL codecs: Codec 8, Codec 8 Extended
+  and Codec 16.
+- Encoder and decoder for the Teltonika GPRS message codecs: Codec 12, 13, 14,
+  15 and 17.
+- `Framer` to split a TCP stream into whole data frames, `CRC16`, and the
+  IMEI login and record-count acknowledgement helpers (`EncodeIMEI`,
+  `DecodeIMEI`, `EncodeAck`, `DecodeAck`).
+- Typed errors that all match `ErrBadData`.
