@@ -4,6 +4,62 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-17
+
+### Added
+
+- Per-model decoding: `Decode(frame, opts ...Option)` with `WithModel(Model)`,
+  the device `Model` enum (`ModelGeneric` is the default, `ModelAuto` is for
+  devices of unknown model, reserved at `0xFFFF`, code `"AUTO"`). The caller
+  supplies the model; the library never detects it.
+- `IOElement.Param`, `IOElement.Reading` and `IOElement.Source`: the meaning (the
+  generated `Param` enum, with `String` and `ParseParam`), the converted value
+  (number, bool, enum label, hex or ASCII text, unit) and where the meaning came
+  from (`MeaningSource`). `Value` is unchanged and `Encode` ignores all three.
+- `Record.ApplyModel` and `AVLPacket.ApplyModel` to convert records decoded
+  without a model.
+- Generic fallback and size-first resolution: the model's family row is used when
+  its size matches, otherwise the generic FMB row, otherwise the element is
+  unknown (`MeaningModel`, `MeaningGenericFallback`, `MeaningAutoPrimary`,
+  `MeaningAutoSecondary`). `ModelGeneric` behaves as before.
+- Named CAN state-flag bits: `Flag` enum (`String`, `ParseFlag`) and
+  `Reading.Flags` (`FlagValue{Flag, Value, Label}`) for IO 38/123, 39/124,
+  47/132 and 517 to 522, with `FlagField`, `Flag.Fields` and `FlagFields(io)`
+  describing each field.
+- `NewGetVerCommand`, `ParseGetVer` and `DeviceInfo` (`Model`, `Hardware`,
+  `HardwareRevision`, `Modem`, `ID`, `BL`) for the Codec 12 `getver` command.
+  Keys are case-sensitive: `Hw` is the model and `HW` the hardware revision.
+- `PrioritySecurity` (3), listed in "FMXXXX Protocols v2.7" and sent by real
+  devices.
+- UDP channel protocol: `DecodeUDP`, `EncodeUDP`, `UDPPacket`, `UDPPacketType`,
+  `EncodeUDPAck`, `EncodeUDPChannelAck`, `DecodeUDPAck` and `UDPAck`.
+- Binary SMS with AVL data: `DecodeAVLSMS`, `EncodeAVLSMS` and `AVLSMS`.
+- Bit-packed 24-position SMS: `DecodePositionSMS`, `EncodePositionSMS`,
+  `PositionSMS`, `PositionElement` and `NewPositionElement`. EET is read as the
+  fixed offset UTC+2 without daylight saving time.
+- Fuzz targets `FuzzDecodeUDP`, `FuzzDecodeAVLSMS` and `FuzzDecodePositionSMS`.
+- `tools/avlgen` (its own Go module) to regenerate the AVL tables from the
+  Teltonika wiki: `genparams` (the `Param` enum and the per-family conversion
+  tables, 33 families for 97 models), `genflags` (the `Flag` enum and field
+  tables from `spec/flags.json`), wired into `go generate` and `make generate`.
+
+### Changed
+
+- **Breaking-ish:** `Reading` holds a slice (`Flags`), so it, and therefore
+  `IOElement`, can no longer be compared with `==`.
+- The Codec 13 timestamp stays 4 bytes of Unix **seconds**. The wiki text says
+  milliseconds, but a 4-byte field cannot hold milliseconds since 1970 and Codec
+  15 and 17 say seconds. Documented in the `GPRSPacket.Timestamp` comment and the
+  README, and pinned by a test and a constructed vector.
+
+### Fixed
+
+- IO 387 (ISO 6709 coordinates, a 34-byte ASCII string) was unknown for the truck
+  models and Auto. A row without a size now fits only the sizes its kind can
+  read, so the lookup falls through to the next table, and the generator types
+  the row as ASCII so `Reading.Text` is the string itself.
+- An empty value (IO 388 with 0 bytes) is unknown for every model.
+
 ## [1.0.2] - 2026-12-17
 
 ### Fixed

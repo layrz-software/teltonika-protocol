@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html><body>
+<div class="mw-heading mw-heading2"><h2 id="CAN_Adapter_Configuration">CAN Adapter Configuration</h2></div>
+<table class="wikitable"><tbody><tr><th>Byte</th><th>Name</th></tr><tr><td>1</td><td>not a flag table</td></tr></tbody></table>
+<div class="mw-heading mw-heading2"><h2 id="CAN_Adapter_State_Flags">CAN Adapter State Flags</h2></div>
+<p>CAN Adapters receive data about the states of various systems within the vehicle, and send them as flags.</p>
+<section><div class="mw-heading mw-heading3"><h3 id="x">Security state Flags P2</h3></div><table class="nd-othertables_2" style="text-align:center; border: 2px solid;">
+<tbody><tr>
+<th style="column-width: 30px;">Byte</th>
+<th style="column-width: 30px;">Bit</th>
+<th>Value bitmasks</th>
+<th style="column-width: 75px;">LVCAN</th>
+<th style="column-width: 75px;">ALLCAN</th>
+<th style="column-width: 75px;">CAN-CONTROL</th>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">0</td>
+<td>0x00 - CAN1 not connected, connection not required,<br/> 0x01 – CAN1 connected, currently no data is received<br/>0x02 – CAN1 not connected, needs connection<br/>0x03 – CAN1 connected, currently data is received</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">2</td>
+<td>0x00 - CAN2 not connected, connection not required,0x01 – CAN2 connected, currently no data is received0x02 – CAN2 not connected, needs connection0x03 – CAN2 connected, currently data is received</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">1</td>
+<td style="color:#f56b00;">8</td>
+<td>0x01 - request to lock the engine (activation after attemplt to restart the engine)</td>
+<td></td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">2</td>
+<td style="color:#f56b00;">18</td>
+<td>0x04 – battery charging is on (from 03.25.15.Rev.142)</td>
+<td></td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">2</td>
+<td style="color:#f56b00;">20</td>
+<td>0x10 – vehicle working mode, 1- business mode, 0 - private mode</td>
+<td></td>
+<td>✔</td>
+<td></td>
+</tr>
+<tr>
+<td style="color:#f56b00;">3</td>
+<td style="color:#f56b00;">28</td>
+<td>0x10 – car is closed</td>
+<td></td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">3</td>
+<td style="color:#f56b00;">29</td>
+<td>0x20 – car is closed by factory's remote control or module command</td>
+<td></td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#fe0000;">6</td>
+<td style="color:#fe0000;">48</td>
+<td>Low nibble (mask 0x0F value)<br/>0x01 – car was closed by the factory‘s remote control<br/>0x02 – car was opened by the factory‘s remote control</td>
+<td></td>
+<td>✔</td>
+<td>✔</td></tr>
+<tr>
+<td style="color:#fe0000;">6</td>
+<td style="color:#fe0000;">52</td>
+<td>High nibble (mask 0xF0 bit)0x80 – CAN module goes to sleep mode</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td></tr>
+</tbody></table>
+</section>
+<section><div class="mw-heading mw-heading3"><h3 id="x">Security State Flags P4</h3></div><table class="nd-othertables_2" style="text-align:center; border: 2px solid;">
+<tbody><tr>
+<th style="column-width: 30px;">Byte</th>
+<th style="column-width: 30px;">Bit</th>
+<th>Value bitmasks</th>
+<th style="column-width: 75px;">LVCAN</th>
+<th style="column-width: 75px;">ALLCAN</th>
+<th style="column-width: 75px;">CAN-CONTROL</th>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">0</td>
+<td>0x00 – CAN1 connected, currently no data is received<br/>0x01 – CAN1 connected, currently data is received<br/>0x02 – CAN1 not connected, needs connection<br/>0x03 – CAN1 not connected does not need connection</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">1</td>
+<td style="color:#f56b00;">8</td>
+<td>0x01 – ignition on</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">1</td>
+<td style="color:#f56b00;">9</td>
+<td>0x02 – key in ignition lock</td>
+<td></td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+</tbody></table>
+</section>
+<section><div class="mw-heading mw-heading3"><h3 id="x">Control State Flags P2 &amp; P4</h3></div><table about="#mwt1"><tbody><tr><td width="50%" valign="top">
+<table class="nd-othertables_2" style="text-align:center; border: 2px solid;">
+<tbody><tr style="font-weight:bold;"><th colspan="6" style="text-align:center;">Control State Flags P2</th></tr>
+<tr>
+<th style="column-width: 30px;">Byte</th>
+<th style="column-width: 30px;">Bit</th>
+<th>Value bitmasks</th>
+<th style="column-width: 75px;">LVCAN</th>
+<th style="column-width: 75px;">ALLCAN</th>
+<th style="column-width: 75px;">CAN-CONTROL</th>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">0</td>
+<td>0x01 STOP</td>
+<td></td>
+<td>✔</td>
+<td></td>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">1</td>
+<td>0x02 oil pressure / level</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">1</td>
+<td style="color:#f56b00;">15</td>
+<td>0x80 maintenance required</td>
+<td></td>
+<td>✔</td>
+<td></td>
+</tr>
+</tbody></table>
+</td></tr><tr><td><table class="nd-othertables_2" style="text-align:center; border: 2px solid;">
+<tbody><tr style="font-weight:bold;"><th colspan="6" style="text-align:center;">Control State Flags P4</th></tr>
+<tr>
+<th style="column-width: 30px;">Byte</th>
+<th style="column-width: 30px;">Bit</th>
+<th>Value bitmasks</th>
+<th style="column-width: 75px;">LVCAN</th>
+<th style="column-width: 75px;">ALLCAN</th>
+<th style="column-width: 75px;">CAN-CONTROL</th>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">0</td>
+<td>0x01 STOP</td>
+<td></td>
+<td>✔</td>
+<td></td>
+</tr>
+<tr>
+<td style="color:#f56b00;">2</td>
+<td style="color:#f56b00;">22</td>
+<td>0x40 full beam headlights</td>
+<td></td>
+<td>✔</td>
+<td></td>
+</tr>
+</tbody></table>
+</td></tr></tbody></table>
+</section>
+<section><div class="mw-heading mw-heading3"><h3 id="x">Indicator State Flags P4</h3></div><table class="nd-othertables_2" style="text-align:center; border: 2px solid;">
+<tbody><tr>
+<th style="column-width: 30px;">Byte</th>
+<th style="column-width: 30px;">Bit</th>
+<th>Value bitmasks</th>
+<th style="column-width: 75px;">LVCAN</th>
+<th style="column-width: 75px;">ALLCAN</th>
+<th style="column-width: 75px;">CAN-CONTROL</th>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">0</td>
+<td>0x01 – check engine</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">1</td>
+<td>0x02 – low oil pressure</td>
+<td></td>
+<td>✔</td>
+<td></td>
+</tr>
+</tbody></table>
+</section>
+<section><div class="mw-heading mw-heading3"><h3 id="x">ALL-CAN300 Agricultural State Flags</h3></div><table about="#mwt1"><tbody><tr><td width="50%" valign="top">
+<table class="nd-othertables_2" style="text-align:center; border: 2px solid;">
+<tbody><tr style="font-weight:bold;"><th colspan="4" style="text-align:center;">Agricultural State Flags P2</th></tr>
+<tr>
+<th style="column-width: 30px;">Byte</th>
+<th style="column-width: 30px;">Bit</th>
+<th>Value bitmasks</th>
+<th style="column-width: 75px;">ALLCAN</th>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">0</td>
+<td>0x01 – Mowing</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">3</td>
+<td style="color:#f56b00;">28</td>
+<td>0x10 – Cleaning fan RPM</td>
+<td>✔</td>
+</tr>
+</tbody></table>
+</td></tr><tr><td><table class="nd-othertables_2" style="text-align:center; border: 2px solid;">
+<tbody><tr style="font-weight:bold;"><th colspan="4" style="text-align:center;">Agricultural State Flags P4</th></tr>
+<tr>
+<th style="column-width: 30px;">Byte</th>
+<th style="column-width: 30px;">Bit</th>
+<th>Value bitmasks</th>
+<th style="column-width: 75px;">ALLCAN</th>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">0</td>
+<td>0x01 - right joystick moved right active</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">3</td>
+<td style="color:#f56b00;">31</td>
+<td>0x80 - low temperature of drive system hydraulic</td>
+<td>✔</td>
+</tr>
+</tbody></table>
+</td></tr></tbody></table>
+</section>
+<section><div class="mw-heading mw-heading3"><h3 id="x">ALL-CAN300 Utility &amp; Cistern State Flags</h3></div><table about="#mwt1"><tbody><tr><td width="50%" valign="top">
+<table class="nd-othertables_2" style="text-align:center; border: 2px solid;">
+<tbody><tr style="font-weight:bold;"><th colspan="4" style="text-align:center;">Utility State Flags P4</th></tr>
+<tr>
+<th style="column-width: 30px;">Byte</th>
+<th style="column-width: 30px;">Bit</th>
+<th>Value bitmasks</th>
+<th style="column-width: 75px;">ALLCAN</th>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">0</td>
+<td>0x01 - salt (sand) disperser is on</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">2</td>
+<td style="color:#f56b00;">16</td>
+<td>0x01 - cabin moved down status active</td>
+<td>✔</td>
+</tr>
+</tbody></table>
+</td></tr><tr><td><table class="nd-othertables_2" style="text-align:center; border: 2px solid;">
+<tbody><tr style="font-weight:bold;"><th colspan="4" style="text-align:center;">Cistern State Flags P4</th></tr>
+<tr>
+<th style="column-width: 30px;">Byte</th>
+<th style="column-width: 30px;">Bit</th>
+<th>Value bitmasks</th>
+<th style="column-width: 75px;">ALLCAN</th>
+</tr>
+<tr>
+<td style="color:#f56b00;">0</td>
+<td style="color:#f56b00;">0</td>
+<td>0x01 - section 1 - presence of fluid in the tank</td>
+<td>✔</td>
+</tr>
+<tr>
+<td style="color:#f56b00;">2</td>
+<td style="color:#f56b00;">23</td>
+<td>0x80 - section 8 - overfilled</td>
+<td>✔</td>
+</tr>
+</tbody></table>
+</td></tr></tbody></table>
+</section>
+<div class="mw-heading mw-heading2"><h2 id="Important">LV-CAN200/ALL-CAN300 Important Information</h2></div>
+<table class="wikitable"><tbody><tr><th>Bit</th><th>Value</th></tr><tr><td>1</td><td>0x01 not under a flag heading</td></tr></tbody></table>
+</body></html>

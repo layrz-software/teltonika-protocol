@@ -1,0 +1,13 @@
+# UDP datagrams of the Teltonika wiki
+# (https://wiki.teltonika-gps.com/view/Teltonika_Data_Sending_Protocols, oldid 117149).
+# Same format as wiki_vectors.hex: <name> <hex>, '#' starts a comment.
+# UDP datagrams, read verbatim from the wiki page above (oldid 117149). A hex
+# stream split across two code spans was joined with nothing in between.
+# Server answers: 0005CAFE010501 (Codec 8), 0005CAFE010701 (Codec 8E and 16).
+udp_codec8 003DCAFE0105000F33353230393330383634303336353508010000016B4F815B30010000000000000000000000000000000103021503010101425DBC000001
+udp_codec8e 005FCAFE0107000F3335323039333038363430333635358E010000016B4F831C680100000000000000000000000000000000010005000100010100010011009D00010010015E2C880002000B000000003544C87A000E000000001DD7E06A000001
+# udp_codec16 is the wiki example as printed and it is internally inconsistent:
+# its length field is 0x015B (347) for a datagram of 74 bytes (72 after the
+# length field), and its breakdown table gives AVL packet ID 07 while the stream
+# has 01 there (07 is the Number of Data after the codec byte). Kept unchanged.
+udp_codec16 015BCAFE0101000F33353230393430383532333135393210070000015117E40FE80000000000000000000000000000000000EF05050400010000030000B40000EF01010042111A000001

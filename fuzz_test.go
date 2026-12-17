@@ -2,6 +2,7 @@ package teltonika
 
 import (
 	"bytes"
+	"encoding/hex"
 	"reflect"
 	"testing"
 )
@@ -71,6 +72,81 @@ func FuzzFramer(f *testing.F) {
 		}
 		if !bytes.Equal(tok, data[:adv]) || len(tok) < headerLen+minBodyLen+crcLen || !bytes.Equal(tok[:preambleLen], make([]byte, preambleLen)) {
 			t.Fatalf("bad token % X for % X", tok, data)
+		}
+	})
+}
+
+// FuzzDecodeUDP checks that DecodeUDP never panics and that whatever it accepts
+// encodes back to the same datagram (the UDP framing has a single form, so the
+// bytes must match unless the AVL array itself has a non canonical form).
+func FuzzDecodeUDP(f *testing.F) {
+	wiki, _ := hex.DecodeString(wikiUDPCodec8)
+	f.Add(wiki)
+	f.Add(EncodeUDPChannelAck(1))
+	f.Add(EncodeUDPAck(1, 2, 3))
+	f.Add([]byte{})
+	f.Fuzz(func(t *testing.T, datagram []byte) {
+		p, err := DecodeUDP(datagram)
+		if err != nil {
+			return
+		}
+		out, err := EncodeUDP(p)
+		if err != nil {
+			t.Fatalf("decoded datagram does not re-encode: %v", err)
+		}
+		again, err := DecodeUDP(out)
+		if err != nil {
+			t.Fatalf("re-encoded datagram does not decode: %v", err)
+		}
+		if !reflect.DeepEqual(p, again) {
+			t.Fatalf("round trip differs:\n%+v\n%+v", p, again)
+		}
+	})
+}
+
+// FuzzDecodePositionSMS checks that DecodePositionSMS never panics and that
+// what it accepts encodes to a canonical form that decodes to the same message.
+func FuzzDecodePositionSMS(f *testing.F) {
+	good, _ := hex.DecodeString(positionSMSVector)
+	f.Add(good)
+	f.Add([]byte{4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
+	f.Add([]byte{})
+	f.Fuzz(func(t *testing.T, tpud []byte) {
+		s, err := DecodePositionSMS(tpud)
+		if err != nil {
+			return
+		}
+		out, err := EncodePositionSMS(s)
+		if err != nil {
+			t.Fatalf("decoded message does not re-encode: %v", err)
+		}
+		again, err := DecodePositionSMS(out)
+		if err != nil || !reflect.DeepEqual(s, again) {
+			t.Fatalf("round trip differs: %v\n%+v\n%+v", err, s, again)
+		}
+	})
+}
+
+// FuzzDecodeAVLSMS checks that DecodeAVLSMS never panics and that what it
+// accepts re-encodes and decodes to the same message.
+func FuzzDecodeAVLSMS(f *testing.F) {
+	for _, frame := range vectors(f) {
+		if body, err := splitFrame(frame); err == nil && Codec(body[0]).IsAVL() {
+			f.Add(append(body[:len(body):len(body)], 0, 1, 0x40, 0x3a, 0x0f, 0x57, 0xcc, 0x47))
+		}
+	}
+	f.Fuzz(func(t *testing.T, tpud []byte) {
+		s, err := DecodeAVLSMS(tpud)
+		if err != nil {
+			return
+		}
+		out, err := EncodeAVLSMS(s)
+		if err != nil {
+			t.Fatalf("decoded message does not re-encode: %v", err)
+		}
+		again, err := DecodeAVLSMS(out)
+		if err != nil || !reflect.DeepEqual(s, again) {
+			t.Fatalf("round trip differs: %v", err)
 		}
 	})
 }

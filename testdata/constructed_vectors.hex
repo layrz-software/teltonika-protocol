@@ -1,0 +1,7 @@
+# Vectors built by hand from the layouts, NOT copied from the Teltonika wiki.
+# Format: <name> <hex>, one per line; '#' starts a comment.
+#
+# codec13   Codec 13 has no wiki vector. Body: codec 0D, quantity 01, type 06,
+#           size 9, timestamp 654B65A4 as Unix SECONDS (2023-11-08 10:40:36 UTC),
+#           payload "Hello", quantity 01. CRC-16 computed independently.
+codec13 00000000000000110D010600000009654B65A448656C6C6F010000E0FD

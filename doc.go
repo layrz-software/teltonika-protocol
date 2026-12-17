@@ -36,6 +36,13 @@
 //		}
 //	}
 //
+// # UDP and SMS
+//
+// DecodeUDP decodes a UDP datagram (channel header, AVL packet header and the
+// bare AVL data array) and EncodeUDPAck builds the server answer. DecodeAVLSMS
+// and DecodePositionSMS decode the user data of a binary SMS with AVL data and
+// of the bit-packed "24 position" SMS (codec 4).
+//
 // # Sending
 //
 // Build an AVLPacket or a GPRSPacket and call Encode. A server sends a GPRS

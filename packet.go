@@ -18,14 +18,23 @@ type Packet interface {
 // Decode decodes a whole data frame (preamble, data length, body and CRC). It
 // checks the preamble, the length and the CRC, then decodes the body with the
 // codec named by its first byte. Every error wraps ErrBadData.
-func Decode(frame []byte) (Packet, error) {
+//
+// The IO elements of AVL records are converted with the table of the model
+// given by WithModel, ModelGeneric by default: see IOElement.Param and
+// Reading. The raw Value is always kept.
+func Decode(frame []byte, opts ...Option) (Packet, error) {
 	body, err := splitFrame(frame)
 	if err != nil {
 		return nil, err
 	}
 	switch c := Codec(body[0]); {
 	case c.IsAVL():
-		return decodeAVL(c, body)
+		p, err := decodeAVL(c, body)
+		if err != nil {
+			return nil, err
+		}
+		p.ApplyModel(newOptions(opts).model)
+		return p, nil
 	case c.IsGPRS():
 		return decodeGPRS(c, body)
 	default:
@@ -41,6 +50,9 @@ const (
 	PriorityLow   Priority = 0
 	PriorityHigh  Priority = 1
 	PriorityPanic Priority = 2
+	// PrioritySecurity is sent by real devices and listed as "Security" in
+	// Teltonika's "FMXXXX Protocols v2.7" (section 1.4).
+	PrioritySecurity Priority = 3
 )
 
 // Generation says why a Codec 16 record was generated.
@@ -72,7 +84,9 @@ type GPS struct {
 	Speed      uint16 // km/h
 }
 
-// IOElement is one AVL property (an IO ID and its raw big-endian value).
+// IOElement is one AVL property: an IO ID and its raw big-endian value, plus
+// the meaning the device model gives it (Param and Reading, filled in by
+// Decode).
 //
 // Codec 8, 8 Extended and 16 group IO elements by value size (1, 2, 4 and 8
 // bytes); Codec 8 Extended also has a variable-length group. Decode returns the
@@ -82,6 +96,15 @@ type GPS struct {
 type IOElement struct {
 	ID    uint16
 	Value []byte
+	// Param is what the device model documents this element to be, or
+	// ParamUnknown. Decode sets it; Encode ignores it.
+	Param Param
+	// Reading is Value converted as the model documents it (size, sign,
+	// multiplier, enumeration, text). Decode sets it; Encode ignores it.
+	Reading Reading
+	// Source says where Param and Reading came from: the model's own table or
+	// the generic fallback. Decode sets it; Encode ignores it.
+	Source MeaningSource
 }
 
 // Uint64 returns Value as a big-endian unsigned integer. It reports false when
@@ -158,6 +181,12 @@ type GPRSPacket struct {
 	Quantity uint8
 	Type     MessageType
 	// Timestamp is carried as 4 bytes of Unix seconds (Codec 13, 15, 17).
+	//
+	// The wiki text of Codec 13 calls the field "milliseconds", but a 4-byte
+	// field cannot hold milliseconds since 1970 (2^32 ms is under 50 days), the
+	// wiki examples of Codec 15 and 17 and the layout of this field are the same
+	// for all three codecs, and Codec 15 and 17 say seconds. This package reads
+	// and writes seconds for Codec 13 as well.
 	Timestamp time.Time
 	// IMEI is 15 decimal digits (Codec 14, 15). On the wire it is 8 bytes of
 	// packed hex digits with a leading zero nibble.

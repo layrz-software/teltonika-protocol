@@ -66,3 +66,15 @@ func mustHex(t testing.TB, s string) []byte {
 	}
 	return b
 }
+
+// stripMeaning clears Param and Reading of every IO element, leaving the wire
+// data, so a decoded packet can be compared with one built by hand.
+func stripMeaning(p *AVLPacket) {
+	for i := range p.Records {
+		for j := range p.Records[i].IO {
+			p.Records[i].IO[j].Param = ParamUnknown
+			p.Records[i].IO[j].Reading = Reading{}
+			p.Records[i].IO[j].Source = MeaningNone
+		}
+	}
+}

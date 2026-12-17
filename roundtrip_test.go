@@ -144,6 +144,9 @@ func assertRoundTrip(t *testing.T, want Packet) {
 			want.(*GPRSPacket).Payload = []byte{}
 		}
 	}
+	if p, ok := want.(*AVLPacket); ok {
+		p.ApplyModel(ModelGeneric) // Decode converts the IO elements, the generated packet did not
+	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("round trip changed the packet (encoded frame %X)", frame)
 	}
