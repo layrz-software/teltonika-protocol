@@ -291,7 +291,7 @@ var poolPart01 = []conv{
 	{id: 381, size: 1, param: ParamGroundSense, kind: kBool},
 	{id: 383, size: 1, param: ParamAxlCalibrationStatus, kind: kNum},
 	{id: 385, param: ParamBeacon, kind: kHex},
-	{id: 387, size: 34, param: ParamIso6709Coordinates, kind: kHex},
+	{id: 387, size: 34, param: ParamIso6709Coordinates, kind: kASCII},
 	{id: 388, size: 17, param: ParamModuleID17B, kind: kHex},
 	{id: 389, size: 4, param: ParamOBDOemTotalMileage, kind: kNum, unit: "km"},
 	{id: 390, size: 4, param: ParamOBDOemFuelLevel, kind: kNum, div: 10, unit: "l"},

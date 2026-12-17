@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -35,6 +36,10 @@ type paramTables struct {
 	// pool indexes of its conversions sorted by AVL ID.
 	Pool     []convSpec
 	Families [][]int
+	// Unconverted lists, for each family, the AVL IDs its models describe but
+	// that have no conversion (a row without a usable name), sorted. A receiver
+	// must not fall back to the generic table for them.
+	Unconverted [][]int
 	// Members are the models of each family.
 	Members [][]string
 	Generic int
@@ -52,13 +57,14 @@ func buildTables(s Spec) (paramTables, error) {
 				t.Generic = fi
 			}
 		}
-		var idx []int
+		var idx, skipped []int
 		for _, ref := range s.Models[members[0]] {
 			if ref[0] > maxWireID {
 				continue // not representable in the 2-byte IO ID of the wire
 			}
 			c, ok := convFor(s.Rows[ref[1]], t.Params)
 			if !ok {
+				skipped = append(skipped, ref[0])
 				continue
 			}
 			lit := c.literal()
@@ -71,6 +77,8 @@ func buildTables(s Spec) (paramTables, error) {
 			idx = append(idx, pi)
 		}
 		t.Families = append(t.Families, idx)
+		sort.Ints(skipped)
+		t.Unconverted = append(t.Unconverted, slices.Compact(skipped))
 	}
 	if t.Generic < 0 {
 		return t, fmt.Errorf("model %s is not in the spec", genericProbe)
@@ -146,6 +154,18 @@ func renderFamilies(t paramTables, codes []string) string {
 			fmt.Fprintf(&b, "%d,", p)
 		}
 		b.WriteString("\n\t},\n")
+	}
+	b.WriteString("}\n\n")
+	b.WriteString("// familyUnconverted lists, for each family, the AVL IDs its models describe without a usable conversion, sorted.\n// The generic fallback never applies to them.\nvar familyUnconverted = [...][]uint16{\n")
+	for fi, ids := range t.Unconverted {
+		fmt.Fprintf(&b, "\t%d: {", fi)
+		for i, id := range ids {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			fmt.Fprintf(&b, "%d", id)
+		}
+		b.WriteString("},\n")
 	}
 	b.WriteString("}\n")
 	return b.String()

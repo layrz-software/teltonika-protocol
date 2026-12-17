@@ -28,6 +28,8 @@ func TestRenderModels(t *testing.T) {
 		`"FMC640":  ModelFMC640,`,
 		"func ParseModel(code string) (Model, bool)",
 		"func (m Model) String() string",
+		"if m == ModelAuto {",
+		`return ModelAuto, true`,
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("generated source lacks %q", want)

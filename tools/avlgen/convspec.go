@@ -74,6 +74,11 @@ func splitMult(m *float64) (div, mul float64) {
 // rowKind picks the value form of a row from its wiki type, bounds,
 // multiplier, enumeration and description.
 func rowKind(r Row) string {
+	if strings.Contains(r.Desc, "ISO6709") {
+		// The wiki types IO 387 as HEX, but its value is the ASCII text
+		// "±DDMMSS.SSSS±DDDMMSS.SSSS±AAA.AAA/" (devices send it so).
+		return "kASCII"
+	}
 	switch strings.ToLower(r.Type) {
 	case "hex", "binary":
 		return "kHex"

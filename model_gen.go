@@ -316,8 +316,12 @@ var modelCodes = [...]string{
 }
 
 // String returns the upper-case model code, for example "FMB920", or "GENERIC"
-// for ModelGeneric. An unknown value is formatted as "Model(n)".
+// for ModelGeneric and "AUTO" for ModelAuto (defined by hand in model.go). An
+// unknown value is formatted as "Model(n)".
 func (m Model) String() string {
+	if m == ModelAuto {
+		return "AUTO"
+	}
 	if int(m) < len(modelCodes) {
 		return modelCodes[m]
 	}
@@ -326,9 +330,14 @@ func (m Model) String() string {
 
 // ParseModel returns the model with the given code, ignoring case and
 // surrounding spaces: "FMB920" and "fmb920" both give ModelFMB920, and
-// "generic" gives ModelGeneric. It reports false for an unknown code.
+// "generic" gives ModelGeneric and "auto" gives ModelAuto. It reports false for
+// an unknown code.
 func ParseModel(code string) (Model, bool) {
-	m, ok := modelsByCode[strings.ToUpper(strings.TrimSpace(code))]
+	code = strings.ToUpper(strings.TrimSpace(code))
+	if code == "AUTO" {
+		return ModelAuto, true
+	}
+	m, ok := modelsByCode[code]
 	return m, ok
 }
 

@@ -9,18 +9,26 @@ import (
 // ApplyModel sets Param and Reading on every IO element of the record
 // according to the table of model m, replacing what they held. It never
 // touches ID or Value. Elements the model does not describe, or whose size
-// differs from the documented one, get ParamUnknown and ReadingNone.
+// differs from the documented one, get ParamUnknown, ReadingNone and
+// MeaningNone.
+//
+// Resolution is size first: the model's own row is used when it exists and its
+// size matches the value (MeaningModel); otherwise the generic FMB row is used
+// when its size matches (MeaningGenericFallback), whether the model does not
+// list the ID or lists it at a different size. ModelAuto, for devices of
+// unknown model, tries the truck family first and the generic table second
+// (MeaningAutoPrimary, MeaningAutoSecondary).
 func (r *Record) ApplyModel(m Model) {
-	t := tableOf(m)
 	for i := range r.IO {
 		e := &r.IO[i]
-		e.Param, e.Reading = ParamUnknown, Reading{}
-		c, ok := t[e.ID]
-		if !ok || (c.size != 0 && len(e.Value) != int(c.size)) {
+		e.Param, e.Reading, e.Source = ParamUnknown, Reading{}, MeaningNone
+		c, src := lookup(m, e.ID, len(e.Value))
+		if c == nil {
 			continue
 		}
 		if rd, ok := c.read(e.Value); ok {
-			e.Param, e.Reading = c.param, rd
+			rd.Flags = flagsOf(e.ID, c.param, e.Value)
+			e.Param, e.Reading, e.Source = c.param, rd, src
 		}
 	}
 }

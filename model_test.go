@@ -15,6 +15,8 @@ func TestParseModel(t *testing.T) {
 		{"generic upper", "GENERIC", ModelGeneric, true},
 		{"generic lower", "generic", ModelGeneric, true},
 		{"model with letters and digits", "fm36m1", ModelFM36M1, true},
+		{"auto upper", "AUTO", ModelAuto, true},
+		{"auto lower with spaces", " auto ", ModelAuto, true},
 		{"unknown model", "RUTX12", ModelGeneric, false},
 		{"empty", "", ModelGeneric, false},
 	}
@@ -36,6 +38,7 @@ func TestModelString(t *testing.T) {
 	}{
 		{"zero value is generic", Model(0), "GENERIC"},
 		{"generic constant", ModelGeneric, "GENERIC"},
+		{"auto", ModelAuto, "AUTO"},
 		{"known model", ModelFMC640, "FMC640"},
 		{"out of range value", Model(60000), "Model(60000)"},
 	}

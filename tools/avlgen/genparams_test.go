@@ -75,6 +75,7 @@ func TestRowKind(t *testing.T) {
 		{"hex", Row{Type: "HEX"}, "kHex"},
 		{"ascii", Row{Type: "ASCII"}, "kASCII"},
 		{"float", Row{Type: "Float"}, "kFloat"},
+		{"iso 6709 text typed as hex", Row{Type: "HEX", Desc: "ISO6709 Coordinates\nIO value format: ±DDMMSS.SSSS"}, "kASCII"},
 		{"version text", Row{Type: "Unsigned", Desc: "Format: ab.cd"}, "kASCII"},
 		{"multiplier", Row{Type: "Unsigned", Mult: f64(0.1), Enum: []EnumEntry{{1, "x"}}}, "kNum"},
 		{"enum", Row{Type: "Unsigned", Enum: []EnumEntry{{1, "x"}}}, "kEnum"},
