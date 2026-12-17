@@ -27,6 +27,22 @@ wiki-fetch: ## Download the Teltonika wiki parameter pages into tools/avlgen/wik
 wiki-fetch-html: ## Download the rendered (template-expanded) parameter pages into tools/avlgen/wiki-html
 	cd tools/avlgen && go run . fetch -source view -out wiki-html
 
+.PHONY: wiki-fetch-extra
+wiki-fetch-extra: ## Download the CAN adapter pages that document the state-flag bits into tools/avlgen/wiki-html/extra
+	cd tools/avlgen && go run . fetch-extra -follow -out wiki-html/extra
+
+.PHONY: wiki-search-flags
+wiki-search-flags: ## Full-text search the wiki for the state-flag tables and save every hit into tools/avlgen/wiki-html/extra
+	cd tools/avlgen && go run . search -fetch -out wiki-html/extra
+
+.PHONY: wiki-history-flags
+wiki-history-flags: ## (the wiki answers 403 to history requests) Download the largest historical revision of the FMB140 CAN adapters page into tools/avlgen/wiki-html/extra/history
+	cd tools/avlgen && go run . history -pick largest -out wiki-html/extra
+
+.PHONY: wiki-parse-flags
+wiki-parse-flags: ## Parse tools/avlgen/wiki-html/extra into the committed tools/avlgen/spec/flags.json
+	cd tools/avlgen && go run . parse-flags -in wiki-html/extra -out spec
+
 .PHONY: wiki-parse
 wiki-parse: ## Parse tools/avlgen/wiki-html into the committed tools/avlgen/spec
 	cd tools/avlgen && go run . parse -in wiki-html -out spec
