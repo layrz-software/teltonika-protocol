@@ -102,6 +102,9 @@ type IOElement struct {
 	// Reading is Value converted as the model documents it (size, sign,
 	// multiplier, enumeration, text). Decode sets it; Encode ignores it.
 	Reading Reading
+	// Source says where Param and Reading came from: the model's own table or
+	// the generic fallback. Decode sets it; Encode ignores it.
+	Source MeaningSource
 }
 
 // Uint64 returns Value as a big-endian unsigned integer. It reports false when
@@ -178,6 +181,12 @@ type GPRSPacket struct {
 	Quantity uint8
 	Type     MessageType
 	// Timestamp is carried as 4 bytes of Unix seconds (Codec 13, 15, 17).
+	//
+	// The wiki text of Codec 13 calls the field "milliseconds", but a 4-byte
+	// field cannot hold milliseconds since 1970 (2^32 ms is under 50 days), the
+	// wiki examples of Codec 15 and 17 and the layout of this field are the same
+	// for all three codecs, and Codec 15 and 17 say seconds. This package reads
+	// and writes seconds for Codec 13 as well.
 	Timestamp time.Time
 	// IMEI is 15 decimal digits (Codec 14, 15). On the wire it is 8 bytes of
 	// packed hex digits with a leading zero nibble.
