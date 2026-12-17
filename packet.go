@@ -18,14 +18,23 @@ type Packet interface {
 // Decode decodes a whole data frame (preamble, data length, body and CRC). It
 // checks the preamble, the length and the CRC, then decodes the body with the
 // codec named by its first byte. Every error wraps ErrBadData.
-func Decode(frame []byte) (Packet, error) {
+//
+// The IO elements of AVL records are converted with the table of the model
+// given by WithModel, ModelGeneric by default: see IOElement.Param and
+// Reading. The raw Value is always kept.
+func Decode(frame []byte, opts ...Option) (Packet, error) {
 	body, err := splitFrame(frame)
 	if err != nil {
 		return nil, err
 	}
 	switch c := Codec(body[0]); {
 	case c.IsAVL():
-		return decodeAVL(c, body)
+		p, err := decodeAVL(c, body)
+		if err != nil {
+			return nil, err
+		}
+		p.ApplyModel(newOptions(opts).model)
+		return p, nil
 	case c.IsGPRS():
 		return decodeGPRS(c, body)
 	default:
@@ -41,6 +50,9 @@ const (
 	PriorityLow   Priority = 0
 	PriorityHigh  Priority = 1
 	PriorityPanic Priority = 2
+	// PrioritySecurity is sent by real devices and listed as "Security" in
+	// Teltonika's "FMXXXX Protocols v2.7" (section 1.4).
+	PrioritySecurity Priority = 3
 )
 
 // Generation says why a Codec 16 record was generated.
@@ -72,7 +84,9 @@ type GPS struct {
 	Speed      uint16 // km/h
 }
 
-// IOElement is one AVL property (an IO ID and its raw big-endian value).
+// IOElement is one AVL property: an IO ID and its raw big-endian value, plus
+// the meaning the device model gives it (Param and Reading, filled in by
+// Decode).
 //
 // Codec 8, 8 Extended and 16 group IO elements by value size (1, 2, 4 and 8
 // bytes); Codec 8 Extended also has a variable-length group. Decode returns the
@@ -82,6 +96,12 @@ type GPS struct {
 type IOElement struct {
 	ID    uint16
 	Value []byte
+	// Param is what the device model documents this element to be, or
+	// ParamUnknown. Decode sets it; Encode ignores it.
+	Param Param
+	// Reading is Value converted as the model documents it (size, sign,
+	// multiplier, enumeration, text). Decode sets it; Encode ignores it.
+	Reading Reading
 }
 
 // Uint64 returns Value as a big-endian unsigned integer. It reports false when

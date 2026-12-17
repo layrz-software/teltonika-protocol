@@ -78,6 +78,7 @@ func TestAVLWikiVectors(t *testing.T) {
 			if got.Codec() != tt.want.CodecID {
 				t.Errorf("Codec() = %v, want %v", got.Codec(), tt.want.CodecID)
 			}
+			stripMeaning(got) // these tests check the wire data; params_test.go checks the meaning
 			if !reflect.DeepEqual(*got, tt.want) {
 				t.Errorf("decoded = %+v\nwant      %+v", *got, tt.want)
 			}
@@ -143,6 +144,7 @@ func TestAVLEncodeRoundTrip(t *testing.T) {
 			}
 			got := decodeAVLPacket(t, frame)
 			// A nil IO slice decodes as nil, so DeepEqual is exact.
+			stripMeaning(got)
 			if !reflect.DeepEqual(*got, tt.pkt) {
 				t.Errorf("round trip = %+v\nwant         %+v", *got, tt.pkt)
 			}
