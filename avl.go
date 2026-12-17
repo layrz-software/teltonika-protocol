@@ -208,10 +208,8 @@ func decodeVariableGroup(r *reader, rec *Record) (int, error) {
 		if err != nil {
 			return 0, err
 		}
-		if l == 0 {
-			// Encode cannot write an empty value, so Decode refuses it too.
-			return 0, fmt.Errorf("%w: io %d has an empty value", ErrBadValue, id)
-		}
+		// A length of 0 is valid: a device sends it for an element that has nothing
+		// to report (the fault codes of IO 281 with no fault, for example).
 		v, err := r.take(int(l), "io value")
 		if err != nil {
 			return 0, err
@@ -288,8 +286,6 @@ func appendRecord(buf []byte, lay avlLayout, r *Record) ([]byte, error) {
 		switch {
 		case g >= 0:
 			groups[g] = append(groups[g], e) //nolint:gosec // g indexes fixedSizes, which has as many entries as groups
-		case len(e.Value) == 0:
-			return nil, fmt.Errorf("%w: io %d has an empty value", ErrInvalidPacket, e.ID)
 		case !lay.variableGroup:
 			return nil, fmt.Errorf("%w: io %d value is %d bytes, %s only carries 1, 2, 4 or 8",
 				ErrInvalidPacket, e.ID, len(e.Value), Codec(buf[0]))
