@@ -19,3 +19,18 @@ fuzz: ## Fuzz Decode for 30 seconds
 .PHONY: example
 example:
 	$(MAKE) -C example run
+.PHONY: wiki-fetch
+wiki-fetch: ## Download the Teltonika wiki parameter pages into tools/avlgen/wiki
+	cd tools/avlgen && go run . fetch -out wiki
+
+.PHONY: wiki-fetch-html
+wiki-fetch-html: ## Download the rendered (template-expanded) parameter pages into tools/avlgen/wiki-html
+	cd tools/avlgen && go run . fetch -source view -out wiki-html
+
+.PHONY: wiki-parse
+wiki-parse: ## Parse tools/avlgen/wiki-html into the committed tools/avlgen/spec
+	cd tools/avlgen && go run . parse -in wiki-html -out spec
+
+.PHONY: generate
+generate: ## Regenerate the Model enum, the Param enum and the conversion tables from tools/avlgen/spec
+	go generate ./...

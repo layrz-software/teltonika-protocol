@@ -1,0 +1,8 @@
+{
+  "source": "https://wiki.teltonika-gps.com/api.php",
+  "pages": [
+    {"title": "FMB920 Teltonika Data Sending Parameters ID", "file": "FMB920_Teltonika_Data_Sending_Parameters_ID.html", "format": "html", "source": "view"},
+    {"title": "ATC700 Teltonika Data Sending Parameters ID", "file": "ATC700_Teltonika_Data_Sending_Parameters_ID.html", "format": "html", "source": "view"},
+    {"title": "FM3612 Teltonika Data Sending Parameters ID", "file": "FM3612_Teltonika_Data_Sending_Parameters_ID.html", "format": "html", "source": "view"}
+  ]
+}
