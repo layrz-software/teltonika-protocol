@@ -43,11 +43,13 @@ type fakeWiki struct {
 	mu         sync.Mutex
 	rawStatus  int
 	viewStatus int
-	infoStatus int
-	raw5xx     int    // the first N raw requests fail with 503
-	rawBody    string // when set, raw answers with it instead of the page text
-	agents     []string
-	reqs       []string
+	// viewMissing lists view titles (spaces) that answer 404.
+	viewMissing map[string]bool
+	infoStatus  int
+	raw5xx      int    // the first N raw requests fail with 503
+	rawBody     string // when set, raw answers with it instead of the page text
+	agents      []string
+	reqs        []string
 }
 
 func (f *fakeWiki) count(prefix string) int {
@@ -105,6 +107,10 @@ func (f *fakeWiki) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.reqs = append(f.reqs, "view")
 		if f.viewStatus != 0 {
 			w.WriteHeader(f.viewStatus)
+			return
+		}
+		if f.viewMissing[strings.ReplaceAll(strings.TrimPrefix(r.URL.Path, "/view/"), "_", " ")] {
+			http.NotFound(w, r)
 			return
 		}
 		say(w, "<html><body>%s</body></html>", strings.TrimPrefix(r.URL.Path, "/view/"))

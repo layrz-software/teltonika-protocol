@@ -1,0 +1,6 @@
+{
+  "source": "https://wiki.teltonika-gps.com/api.php",
+  "pages": [
+    {"title": "FMB120 CAN adapters (rev 100)", "file": "FMB120_CAN_adapters_100.wikitext", "format": "wikitext", "source": "index-raw"}
+  ]
+}

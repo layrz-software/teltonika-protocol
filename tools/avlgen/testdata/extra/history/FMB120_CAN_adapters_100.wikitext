@@ -1,0 +1,9 @@
+== CAN Adapter State Flags ==
+=== Security State Flags P4 ===
+{| class="nd-othertables_2"
+! Byte !! Bit !! Value bitmasks !! LVCAN !! ALLCAN !! CAN-CONTROL
+|-
+| 0 || 0 || 0x00 – CAN1 connected, currently no data is received<br/>0x01 – CAN1 connected, currently data is received<br/>0x02 – CAN1 not connected, needs connection<br/>0x03 – CAN1 not connected does not need connection || ✔ || ✔ || ✔
+|-
+| style="color:#3531ff;" | 1 || style="color:#3531ff;" | 8 || 0x01 – [[ignition]] on || ✔ || ✔ || ✔
+|}

@@ -40,10 +40,15 @@ func sayln(w io.Writer, args ...any) { _, _ = fmt.Fprintln(w, args...) }
 // run dispatches the subcommand named by args[0].
 func run(ctx context.Context, args []string, stdout io.Writer) error {
 	const usage = "usage: avlgen fetch [-source auto|raw|view] [-out dir] [-api url] [-delay d] [-retries n] [-dry-run]\n" +
+		"       avlgen fetch-extra [-out dir] [-api url] [-delay d] [-retries n] [-dry-run]\n" +
 		"       avlgen templates [-in dir] [-out file|-]\n" +
 		"       avlgen parse [-in dir] [-out dir] [-anomalies file]\n" +
+		"       avlgen search [-fetch] [-out dir] [-api url] [-delay d] [-retries n] [-dry-run]\n" +
+		"       avlgen history [-title t] [-pick largest] [-rev ids] [-format wikitext|html|both] [-out dir] [-dry-run]\n" +
+		"       avlgen parse-flags [-in dir] [-out dir] [-require ids]\n" +
 		"       avlgen genmodel [-spec dir] [-out file]\n" +
 		"       avlgen genparams [-spec dir] [-out dir] [-report file]\n" +
+		"       avlgen genflags [-spec dir] [-out dir] [-report file]\n" +
 		"       avlgen stats [-spec dir]"
 	if len(args) == 0 {
 		return errors.New(usage)
@@ -51,6 +56,14 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	switch args[0] {
 	case "fetch":
 		return runFetch(ctx, args[1:], stdout)
+	case "fetch-extra":
+		return runFetchExtra(ctx, args[1:], stdout)
+	case "search":
+		return runSearchCmd(ctx, args[1:], stdout)
+	case "history":
+		return runHistoryCmd(ctx, args[1:], stdout)
+	case "parse-flags":
+		return runParseFlagsCmd(args[1:], stdout)
 	case "templates":
 		return runTemplatesCmd(args[1:], stdout)
 	case "parse":
@@ -59,6 +72,8 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 		return runGenModelCmd(args[1:], stdout)
 	case "genparams":
 		return runGenParamsCmd(args[1:], stdout)
+	case "genflags":
+		return runGenFlagsCmd(args[1:], stdout)
 	case "stats":
 		return runStatsCmd(args[1:], stdout)
 	}

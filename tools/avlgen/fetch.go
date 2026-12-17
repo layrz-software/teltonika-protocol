@@ -77,32 +77,46 @@ func fetchAll(ctx context.Context, c *client, out, mode string, now func() time.
 		if err != nil {
 			return err
 		}
-		name, err := fileName(p.Title, p.Format)
+		entry, err := savePage(out, p, now)
 		if err != nil {
 			return err
-		}
-		if err := os.WriteFile(filepath.Join(out, name), []byte(p.Content), 0o600); err != nil {
-			return fmt.Errorf("writing %s: %w", name, err)
-		}
-		sum := sha256.Sum256([]byte(p.Content))
-		entry := manifestEntry{
-			Title:      p.Title,
-			File:       name,
-			Format:     p.Format,
-			Source:     p.Source,
-			RevisionID: p.RevID,
-			FetchedAt:  now().UTC(),
-			SHA256:     hex.EncodeToString(sum[:]),
-		}
-		if p.Format == formatWikitext {
-			if call, ok := parseTemplateCall(p.Content); ok {
-				entry.Template, entry.TemplateArgs = call.Name, call.Args
-			}
 		}
 		m.Pages = append(m.Pages, entry)
 		say(log, "[%d/%d] %s (%s via %s, rev %d, %d bytes)\n", i+1, len(titles), p.Title, p.Format, p.Source, p.RevID, len(p.Content))
 	}
 	return writeManifest(out, m)
+}
+
+// savePage writes the content of p into out and returns its manifest entry.
+func savePage(out string, p page, now func() time.Time) (manifestEntry, error) {
+	name, err := fileName(p.Title, p.Format)
+	if err != nil {
+		return manifestEntry{}, err
+	}
+	return savePageAs(out, name, p, now)
+}
+
+// savePageAs is savePage with an explicit file name.
+func savePageAs(out, name string, p page, now func() time.Time) (manifestEntry, error) {
+	if err := os.WriteFile(filepath.Join(out, name), []byte(p.Content), 0o600); err != nil {
+		return manifestEntry{}, fmt.Errorf("writing %s: %w", name, err)
+	}
+	sum := sha256.Sum256([]byte(p.Content))
+	entry := manifestEntry{
+		Title:      p.Title,
+		File:       name,
+		Format:     p.Format,
+		Source:     p.Source,
+		RevisionID: p.RevID,
+		FetchedAt:  now().UTC(),
+		SHA256:     hex.EncodeToString(sum[:]),
+	}
+	if p.Format == formatWikitext {
+		if call, ok := parseTemplateCall(p.Content); ok {
+			entry.Template, entry.TemplateArgs = call.Name, call.Args
+		}
+	}
+	return entry, nil
 }
 
 // writeManifest writes m as indented JSON to out/manifest.json.
