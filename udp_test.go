@@ -9,10 +9,9 @@ import (
 	"testing"
 )
 
-// wikiUDPCodec8 is the Codec 8 UDP example of the wiki as recalled by the
-// author: channel length 0x3D, packet ID 0xCAFE, type 1, AVL packet ID 5, IMEI
-// 352093086403655, one record. It was not fetched again: the length field and
-// the structure agree with the layout, which is what the test relies on.
+// wikiUDPCodec8 is the Codec 8 UDP example of the wiki, verified against the
+// page (oldid 117149) and equal to the udp_codec8 vector: channel length 0x3D,
+// packet ID 0xCAFE, type 1, AVL packet ID 5, IMEI 352093086403655, one record.
 const wikiUDPCodec8 = "003DCAFE0105000F33353230393330383634303336353508010000016B4F815B30010000000000000000000000000000000103021503010101425DBC000001"
 
 // wikiUDPAck is the server answer printed by the wiki for wikiUDPCodec8.

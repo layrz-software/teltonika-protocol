@@ -7,9 +7,8 @@
 #   codec8_ex3   the stream on the page has a stray space and a missing byte pair
 #   codec14_nack the IMEI on the page differs from the command's; the CRC on the
 #                page is the one of the command's IMEI (0352093081452251)
-# Not included: the UDP examples (they are datagrams, not TCP frames: see
-# udp_test.go) and the Codec 16 UDP example, whose parsed table contradicts its
-# raw stream.
+# Not included: the UDP examples, which are datagrams and not TCP frames; they
+# live in wiki_udp_vectors.hex.
 
 codec8_ex1 000000000000003608010000016B40D8EA30010000000000000000000000000000000105021503010101425E0F01F10000601A014E0000000000000000010000C7CF
 codec8_ex2 000000000000002808010000016B40D9AD80010000000000000000000000000000000103021503010101425E100000010000F22A

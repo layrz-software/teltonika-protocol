@@ -83,6 +83,8 @@ conn.WriteTo(teltonika.EncodeUDPAck(p.PacketID, p.AVLPacketID, uint8(len(p.AVL.R
 
 The wiki answer to packet `0xCAFE`, AVL packet 5 and one record is `0005CAFE010501`. The packet type is `UDPDataAck` (0, needs a channel acknowledgment, answered with `EncodeUDPChannelAck`: `0003 <id> 02`), `UDPDataNoAck` (1) or `UDPAckPacket` (2, an empty payload). `EncodeUDP` builds a datagram (round trips) and `DecodeUDPAck` reads the server answer.
 
+The Codec 8 and Codec 8E UDP examples of the wiki (oldid 117149) are decoded, re-encoded byte for byte and answered with `0005CAFE010501` and `0005CAFE010701`. The wiki's Codec 16 UDP example is inconsistent: its length field is `0x015B` (347) for a 72-byte payload (`0x0048`), and its breakdown table gives AVL packet ID `07` and Number of Data `01`, while the stream has `01` in the AVL packet ID position and `07` after the codec byte. `DecodeUDP` rejects it with `ErrBadLength`; with only the length corrected it still fails with `ErrTruncated`, because the first Number of Data (7) disagrees with the trailing one (1). Swapping the two bytes, as the table says, makes it a valid one-record Codec 16 packet (event 239, 5 IO elements). The library does not accept the example as printed.
+
 #### Receive over SMS
 
 Two SMS formats are supported, both decoded from the TP-UD (user data) bytes:
