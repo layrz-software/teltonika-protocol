@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-17
+
+### Fixed
+
+- `Decode` accepts a zero-length value in the variable-length group of Codec 8
+  Extended, and `Encode` writes it back byte for byte. Real devices send it for
+  an element with nothing to report (IO 281, the fault codes, with no fault); the
+  library used to reject the whole frame. Codec 8 and Codec 16 cannot carry an
+  empty value, so `Encode` still returns `ErrInvalidPacket` for it there.
+
 ## [1.0.1] - 2026-12-16
 
 ### Changed
