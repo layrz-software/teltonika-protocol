@@ -208,10 +208,19 @@ func TestAVLDecodeSemantics(t *testing.T) {
 	if err != nil || p.Records[0].Priority != 7 {
 		t.Errorf("priority 7: %+v, %v", p, err)
 	}
-	// Zero-length NX values cannot be re-encoded, so Decode refuses them.
+	// A zero-length NX value is valid: a device sends one when the element has
+	// nothing to report (IO 281, the fault codes, with no fault). It decodes to an
+	// empty value and encodes back to the same bytes.
 	z := mustHex(t, "8E01"+"0000000000000000"+"00"+zeroGPS+"0000"+"0000"+"0000"+"0000"+"0000"+"0000"+"0001"+"00010000"+"01")
-	if _, err = decodeAVL(Codec8Extended, z); !errors.Is(err, ErrBadValue) || !errors.Is(err, ErrBadData) {
-		t.Errorf("zero-length NX: err = %v, want ErrBadValue", err)
+	zp, err := decodeAVL(Codec8Extended, z)
+	if err != nil {
+		t.Fatalf("zero-length NX: %v", err)
+	}
+	if io := zp.Records[0].IO; len(io) != 1 || io[0].ID != 1 || len(io[0].Value) != 0 {
+		t.Fatalf("zero-length NX decoded to %+v", io)
+	}
+	if got, err := zp.encodeBody(); err != nil || !bytes.Equal(got, z) {
+		t.Errorf("zero-length NX re-encoded to %x, %v; want %x", got, err, z)
 	}
 }
 
@@ -323,7 +332,9 @@ func TestAVLEncodeErrors(t *testing.T) {
 		{"generation on codec 8E", AVLPacket{CodecID: Codec8Extended, Records: []Record{{Timestamp: ts(1), Generation: 1}}}},
 		{"codec 8 bad value length", AVLPacket{CodecID: Codec8, Records: withIO(IOElement{ID: 1, Value: []byte{1, 2, 3}})}},
 		{"codec 16 bad value length", AVLPacket{CodecID: Codec16, Records: withIO(IOElement{ID: 1, Value: []byte{1, 2, 3}})}},
-		{"zero length value", AVLPacket{CodecID: Codec8Extended, Records: withIO(IOElement{ID: 1})}},
+		// Codec 8 and 16 carry only 1, 2, 4 and 8 bytes: they cannot hold an empty value.
+		{"codec 8 zero length value", AVLPacket{CodecID: Codec8, Records: withIO(IOElement{ID: 1})}},
+		{"codec 16 zero length value", AVLPacket{CodecID: Codec16, Records: withIO(IOElement{ID: 1})}},
 		{"negative timestamp", AVLPacket{CodecID: Codec8, Records: []Record{{Timestamp: ts(-1)}}}},
 		{"zero time", AVLPacket{CodecID: Codec8, Records: []Record{{}}}},
 		{"codec 8 group overflow", AVLPacket{CodecID: Codec8, Records: withIO(ios(256, 1, 1)...)}},

@@ -1,8 +1,10 @@
 package teltonika
 
 import (
+	"bytes"
 	"errors"
 	"testing"
+	"time"
 )
 
 // Anything Decode accepts must be encodable again, so a consumer can decode a
@@ -120,5 +122,58 @@ func TestCodec8ExtendedGroupsVariableValuesBySize(t *testing.T) {
 	io = again.(*AVLPacket).Records[0].IO
 	if len(io) != 2 || io[0].ID != 11 || io[1].ID != 10 {
 		t.Fatalf("re-encoded order = %+v, want ids 11 (1 byte), 10 (2 bytes)", io)
+	}
+}
+
+// A real device sends IO 281 (fault codes) with a length of 0 when there is no
+// fault, next to other variable-length elements. The packet must decode, and encode
+// back to the same bytes.
+func TestCodec8ExtendedEmptyVariableValueRoundTrips(t *testing.T) {
+	want := &AVLPacket{CodecID: Codec8Extended, Records: []Record{{
+		Timestamp: time.UnixMilli(1577836800000).UTC(),
+		Priority:  1,
+		GPS:       GPS{Latitude: 10.1234567, Longitude: -20.7654321, Altitude: 100, Angle: 90, Satellites: 12, Speed: 5},
+		EventID:   281,
+		IO: []IOElement{
+			{ID: 239, Value: []byte{1}},
+			{ID: 66, Value: []byte{0x6D, 0xCC}},
+			{ID: 281, Value: []byte{}},
+			{ID: 500, Value: []byte{1, 2, 3}},
+		},
+	}}}
+	frame, err := want.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := Decode(frame)
+	if err != nil {
+		t.Fatalf("Decode: %v", err)
+	}
+	var found bool
+	for _, e := range got.(*AVLPacket).Records[0].IO {
+		if e.ID == 281 {
+			found = true
+			if len(e.Value) != 0 {
+				t.Errorf("IO 281 = %x, want empty", e.Value)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("IO 281 was lost")
+	}
+	again, err := got.(*AVLPacket).Encode()
+	if err != nil || !bytes.Equal(again, frame) {
+		t.Fatalf("re-encode differs (%v):\n%x\n%x", err, again, frame)
+	}
+}
+
+// Codec 8 and Codec 16 have no variable-length group: an empty value cannot be
+// written there, and Encode must say so instead of dropping it.
+func TestEmptyValueRejectedWhereThereIsNoVariableGroup(t *testing.T) {
+	for _, c := range []Codec{Codec8, Codec16} {
+		p := &AVLPacket{CodecID: c, Records: []Record{{Timestamp: time.UnixMilli(1577836800000).UTC(), IO: []IOElement{{ID: 1}}}}}
+		if _, err := p.Encode(); !errors.Is(err, ErrInvalidPacket) {
+			t.Errorf("%s: err = %v, want ErrInvalidPacket", c, err)
+		}
 	}
 }
