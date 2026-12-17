@@ -36,7 +36,7 @@ func TestParseGetVer(t *testing.T) {
 		{
 			name: "wiki example",
 			in:   wikiGetVerReply,
-			want: DeviceInfo{Firmware: "03.18.09_04", Hardware: "FMB120", IMEI: "352093081452251", Mod: "4"},
+			want: DeviceInfo{Firmware: "03.18.09_04", Hardware: "FMB120", IMEI: "352093081452251", Mod: "4", BL: "1.10"},
 		},
 		{
 			name: "shuffled order and extra key",

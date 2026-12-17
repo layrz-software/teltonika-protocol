@@ -24,16 +24,29 @@ func NewGetVerCommand() *GPRSPacket {
 // DeviceInfo is the device description carried by a "getver" response.
 //
 // Hardware is the raw Hw value (for example "FMB920"); Model resolves it to
-// the device model enum that picks the IO meaning table.
+// the device model enum that picks the IO meaning table. Keys are
+// case-sensitive: newer firmware sends both "Hw:" (the model) and "HW:" (the
+// hardware revision), which land in Hardware and HardwareRevision.
 type DeviceInfo struct {
 	// Firmware is the Ver value, for example "03.27.07_04".
 	Firmware string
-	// Hardware is the raw Hw value, for example "FMB920".
+	// Hardware is the raw Hw value (exactly "Hw", not "HW"): the device model,
+	// for example "FMB920".
 	Hardware string
+	// HardwareRevision is the raw HW value (upper case), the hardware revision
+	// sent by newer firmware, for example "13". Empty when absent.
+	HardwareRevision string
 	// IMEI is the 15-digit device identifier.
 	IMEI string
 	// Mod is the raw Mod value (the modem or module code), for example "15".
 	Mod string
+	// Modem is the raw Modem value sent by newer firmware, for example
+	// "EG91EXGAR08A03M1G".
+	Modem string
+	// ID is the raw ID value, for example "33".
+	ID string
+	// BL is the raw BL value (the bootloader version), for example "16.0A".
+	BL string
 	// Raw holds every key/value pair of the response, including the ones
 	// above and any key this package does not know.
 	Raw map[string]string
@@ -54,9 +67,13 @@ func (d DeviceInfo) Model() (Model, bool) {
 //
 //	Ver:03.18.09_04 GPS:AXN_3.80_3333 Hw:FMB120 Mod:4 IMEI:352093081452251 Init:2018-11-22 7:13 ...
 //
-// Keys may come in any order, may be missing, and unknown keys are kept in
-// DeviceInfo.Raw. A value may contain spaces (Init does): it runs until the
-// next "Key:" token. ParseGetVer fails with an error wrapping ErrBadValue when
+// or, from newer firmware (FMC640),
+//
+//	Ver:01.02.28.Rev.06 IMEI:860264055536891 ID:33 BL:16.0A Modem:EG91EXGAR08A03M1G Hw:FMC640 HW:13 SPC:1(0)
+//
+// Keys are case-sensitive ("Hw" and "HW" are different keys), may come in any
+// order, may be missing, and unknown keys are kept in DeviceInfo.Raw. A value
+// may contain spaces (Init does): it runs until the next "Key:" token. ParseGetVer fails with an error wrapping ErrBadValue when
 // the payload holds no key/value pair at all.
 func ParseGetVer(payload []byte) (DeviceInfo, error) {
 	raw := parseKeyValues(string(payload))
@@ -64,11 +81,15 @@ func ParseGetVer(payload []byte) (DeviceInfo, error) {
 		return DeviceInfo{}, fmt.Errorf("%w: getver response has no key:value pair", ErrBadValue)
 	}
 	return DeviceInfo{
-		Firmware: raw["Ver"],
-		Hardware: raw["Hw"],
-		IMEI:     raw["IMEI"],
-		Mod:      raw["Mod"],
-		Raw:      raw,
+		Firmware:         raw["Ver"],
+		Hardware:         raw["Hw"],
+		HardwareRevision: raw["HW"],
+		IMEI:             raw["IMEI"],
+		Mod:              raw["Mod"],
+		Modem:            raw["Modem"],
+		ID:               raw["ID"],
+		BL:               raw["BL"],
+		Raw:              raw,
 	}, nil
 }
 
