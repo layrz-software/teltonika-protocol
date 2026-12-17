@@ -95,12 +95,40 @@ for _, io := range record.IO {
 }
 ```
 
+#### Read what an IO element means
+
+Every IO element carries its raw `Value` (lossless, and what `Encode` uses) and, when the device model documents it, a `Param` and a converted `Reading`. Tell `Decode` which model sent the frame; the library never detects it, so look the model up in your own registry (or resolve a `getver` answer with `DeviceInfo.Model`):
+
+```go
+p, err := teltonika.Decode(frame, teltonika.WithModel(teltonika.ModelFMC640))
+for _, io := range p.(*teltonika.AVLPacket).Records[0].IO {
+	switch io.Param {
+	case teltonika.ParamTotalMileageCounted: // IO 16, 4 bytes, "m"
+		fmt.Println(io.Reading.Number, io.Reading.Unit)
+	case teltonika.ParamDigitalOutput4: // IO 51 on this family
+		fmt.Println(io.Reading.Bool)
+	case teltonika.ParamUnknown:
+		// the model does not describe it (or with another size): use io.Value
+	}
+}
+```
+
+Without `WithModel` the model is `ModelGeneric`, the generic FMB table (the plain wiki table). A model that shares its table with others (97 models make 33 families) uses its family's table. To convert packets that were decoded before the model was known, call `packet.ApplyModel(model)` (or `Record.ApplyModel`).
+
+`Param` is the library's own nomenclature, generated from the wiki property names: `ParamTotalOdometer` is "total_odometer", `ParamBLETemperature1` is "ble_temperature_1". There is one constant per distinct name, shared by every model that documents the property, whatever its AVL ID. The numeric values change between releases: persist `Param.String()` and read it back with `ParseParam`. Mapping these names to another system's names is the receiver's job.
+
+`Reading` holds the value as the wiki describes it. `Kind` says which fields are set: `ReadingNumber` (`Number` with sign and multiplier applied, in `Unit`, plus `Raw`), `ReadingBool` (`Bool`), `ReadingEnum` (`Raw` code and `Label`) or `ReadingText` (`Text`, upper-case hex or ASCII). An element the model does not know, or whose size differs from the documented one, keeps `ParamUnknown` and `ReadingNone`. Nothing is synthesized: there are no combined masks, no position parameters and no alarm flags.
+
 ### API overview
 
 | Identifier | Purpose |
 |------------|---------|
 | `NewFramer(max)`, `Framer.Split`, `Framer.SplitFunc`, `Framer.BadData` | Split a byte stream into whole data frames (`bufio.SplitFunc`) |
-| `Decode(frame)` | Decode a full frame (preamble and CRC included) into an `*AVLPacket` or a `*GPRSPacket` |
+| `Decode(frame, opts...)` | Decode a full frame (preamble and CRC included) into an `*AVLPacket` or a `*GPRSPacket` |
+| `WithModel(model)`, `Option` | Choose the device model whose table converts the IO elements (default `ModelGeneric`) |
+| `Model`, `ParseModel`, `DeviceInfo.Model` | Generated device model enum; resolve a `getver` answer to it |
+| `Param`, `ParseParam`, `Reading`, `ReadingKind` | Meaning and converted value of an IO element (`IOElement.Param`, `IOElement.Reading`) |
+| `Record.ApplyModel`, `AVLPacket.ApplyModel` | Convert already decoded records with another model |
 | `Packet.Encode()` | Serialize a packet into a full frame |
 | `AVLPacket`, `Record`, `IOElement`, `GPS`, `Priority`, `Generation` | Data model of Codec 8, 8 Extended and 16 |
 | `GPRSPacket`, `MessageType` | Data model of Codec 12, 13, 14, 15 and 17 |
@@ -153,6 +181,31 @@ case errors.Is(err, teltonika.ErrBadData):
 ```
 
 The sentinels are `ErrTruncated`, `ErrBadPreamble`, `ErrBadLength`, `ErrFrameTooLarge`, `ErrBadCRC`, `ErrUnknownCodec`, `ErrCountMismatch`, `ErrBadValue`, `ErrTrailingData` and `ErrBadIMEI`. `Packet.Encode` returns `ErrInvalidPacket` (also matching `ErrBadData`) for packets that cannot be serialized. After a framing error, `Framer.BadData` returns the offending bytes, handy for saving a fixture.
+
+## Generating the AVL tables
+
+The IO meanings per device model come from the Teltonika wiki pages named `<MODEL>_Teltonika_Data_Sending_Parameters_ID`. The `tools/avlgen` module (separate from the library, so the library keeps no dependencies) downloads their raw wikitext:
+
+```sh
+make wiki-fetch
+# or: cd tools/avlgen && go run . fetch -out wiki
+```
+
+It lists the wiki pages through the MediaWiki API, then downloads each one from the first source that works: `index.php?title=<T>&action=raw` (wikitext), falling back to the rendered `/view/<T>` page (HTML). A 401/403 moves on to the next source without retrying, and the source that worked is tried first for the remaining pages. Files land in `tools/avlgen/wiki` as `<Title>.wikitext` or `<Title>.html`, plus a `manifest.json` with title, file, format, source, revision id (`prop=info`; 0 when the API refuses it), fetch time and SHA-256, which is what identifies the content. It sends a generic `teltonika-protocol-avlgen` User-Agent, makes one request at a time with a pause between them, and retries 429/5xx and network errors with backoff. Use `-dry-run` to print the URLs without touching the network; `-delay`, `-retries`, `-out` and `-api` tune the rest.
+
+Most model pages are a one-line template call (for example `{{Template:ATX Data Sending Parameters ID|model=ATM774}}`) that the wiki expands per model, so the raw wikitext is not the table. `make wiki-fetch-html` (`fetch -source view -out wiki-html`) downloads the rendered pages instead, which is the input for the generator. `-source auto|raw|view` picks the source (default `auto`). When the raw wikitext is a single template call, the manifest entry records `template` and `template_args` (the model to family map). `go run . templates -in wiki` rebuilds that information offline from existing `.wikitext` files and writes `wiki/templates.json` (`-out -` prints it).
+
+### Parsing the pages into the spec
+
+`make wiki-parse` (`cd tools/avlgen && go run . parse -in wiki-html -out spec`) reads every rendered page and writes the committed, de-duplicated specification to `tools/avlgen/spec`: `rows.json` holds the unique parameter definitions (name, size, type, bounds, multiplier, units, description, enum, group) and `models.json` lists, per model, which definition each AVL ID uses. A page documents its own model, so every row on a page applies to that model; the HW Support list only chooses between several different rows for the same ID. `-anomalies file` writes every parse anomaly. `go run . stats` prints the measurements (rows per model, IDs whose meaning differs, families of identical models).
+
+`make generate` (`go generate ./...`) regenerates, from that spec:
+
+- `model_gen.go`, the `Model` enum (`ModelGeneric` is the zero value, then one constant per model, plus `String` and `ParseModel`);
+- `param_gen_*.go` and `param_names_gen.go`, the `Param` enum (`ParamUnknown` is zero, then one constant per distinct wiki property name, sorted by its snake_case name); two names that give the same Go identifier are told apart with an `X2`, `X3` suffix in sorted order (the report lists them);
+- `params_gen_models.go` and `params_gen_rows_*.go`, the conversion tables: the 97 models collapse into 33 families with identical tables, each family lists its rows (AVL ID, expected size, `Param`, kind, signedness, multiplier, unit and enumeration labels) from a shared pool of distinct rows. IDs above 65535 cannot be sent on the wire and are skipped.
+
+`tools/avlgen/spec/params_report.txt` summarises the run (counts, identifier collisions, names shared by several AVL IDs of one family). The `wiki-html` and `wiki` directories are fetched sources and are not committed; `spec` and the generated files are.
 
 ## Documentation
 

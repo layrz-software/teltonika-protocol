@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `Decode(frame, opts ...Option)` and `WithModel(Model)`: IO elements of AVL
+  records are converted with the table of the device model (default
+  `ModelGeneric`, the generic FMB family). The caller supplies the model; the
+  library never detects it.
+- `IOElement.Param` and `IOElement.Reading`: the meaning (a generated `Param`
+  enum named after the Teltonika wiki properties, with `String` and `ParseParam`)
+  and the converted value (number with sign and multiplier, bool, enum code and
+  label, hex or ASCII text, unit). `Value` is unchanged and `Encode` ignores both.
+- `Record.ApplyModel` and `AVLPacket.ApplyModel` to convert records decoded
+  without a model, and `DeviceInfo.Model` to resolve a `getver` `Hw` value.
+- `PrioritySecurity` (3), listed in "FMXXXX Protocols v2.7" section 1.4 and sent
+  by real devices.
+- `tools/avlgen genparams` and `make generate`: generate the `Param` enum and the
+  per-family conversion tables (33 families for 97 models) from the wiki spec.
+
 ## [1.0.2] - 2026-12-17
 
 ### Fixed
