@@ -93,15 +93,26 @@ func buildParams(rows []Row) paramSet {
 		}
 	}
 	sort.Strings(ps.Keys)
+	ps.Ident, ps.Collisions = resolveIdents(ps.Keys, paramIdent)
+	return ps
+}
+
+// resolveIdents assigns a Go identifier to each key, in order. When two
+// different keys give the same identifier, the later one gets the suffix "X2",
+// "X3", ... and the clash is returned as a report line, so the result is
+// deterministic for sorted keys.
+func resolveIdents(keys []string, ident func(string) string) (map[string]string, []string) {
+	out := make(map[string]string, len(keys))
+	var collisions []string
 	used := map[string]string{}
-	for _, k := range ps.Keys {
-		id := paramIdent(k)
+	for _, k := range keys {
+		id := ident(k)
 		if other, dup := used[id]; dup {
 			n := 2
 			for {
 				cand := fmt.Sprintf("%sX%d", id, n)
 				if _, taken := used[cand]; !taken {
-					ps.Collisions = append(ps.Collisions, fmt.Sprintf("%s: %q and %q; %q became %s", id, other, k, k, cand))
+					collisions = append(collisions, fmt.Sprintf("%s: %q and %q; %q became %s", id, other, k, k, cand))
 					id = cand
 					break
 				}
@@ -109,7 +120,7 @@ func buildParams(rows []Row) paramSet {
 			}
 		}
 		used[id] = k
-		ps.Ident[k] = id
+		out[k] = id
 	}
-	return ps
+	return out, collisions
 }

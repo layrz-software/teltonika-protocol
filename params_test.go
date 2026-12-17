@@ -2,6 +2,7 @@ package teltonika
 
 import (
 	"math"
+	"reflect"
 	"testing"
 	"time"
 )
@@ -59,7 +60,7 @@ func TestGoldenReadings(t *testing.T) {
 				t.Errorf("Number = %v, want %v", got.Number, want.Number)
 			}
 			got.Number, want.Number = 0, 0
-			if got != want {
+			if !reflect.DeepEqual(got, want) {
 				t.Errorf("Reading = %+v, want %+v", got, want)
 			}
 		})
@@ -69,10 +70,10 @@ func TestGoldenReadings(t *testing.T) {
 func TestGenericIsTheFMBFamily(t *testing.T) {
 	g := apply(t, ModelGeneric, 51, "2710")
 	f := apply(t, ModelFMB920, 51, "2710")
-	if g.Reading != f.Reading || g.Param != f.Param || g.Param != ParamControlModuleVoltage {
+	if !reflect.DeepEqual(g.Reading, f.Reading) || g.Param != f.Param || g.Param != ParamControlModuleVoltage {
 		t.Errorf("generic %+v, FMB920 %+v", g, f)
 	}
-	if got := apply(t, Model(60000), 51, "2710"); got.Reading != g.Reading || got.Param != g.Param {
+	if got := apply(t, Model(60000), 51, "2710"); !reflect.DeepEqual(got.Reading, g.Reading) || got.Param != g.Param {
 		t.Errorf("an unknown model must use the generic table: %+v", got)
 	}
 }
@@ -88,7 +89,7 @@ func TestSizeMismatchAndUnknownIDStayRaw(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			e := apply(t, ModelFMB920, tt.id, tt.hex)
-			if e.Param != ParamUnknown || e.Reading != (Reading{}) {
+			if e.Param != ParamUnknown || !reflect.DeepEqual(e.Reading, Reading{}) {
 				t.Errorf("got %+v, want raw only", e)
 			}
 			if len(e.Value) == 0 || e.ID != tt.id {
@@ -132,7 +133,7 @@ func TestConvKinds(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got, ok := tt.c.read(mustHex(t, tt.v))
-			if ok != tt.ok || got != tt.want {
+			if ok != tt.ok || !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("read = %+v, %v; want %+v, %v", got, ok, tt.want, tt.ok)
 			}
 		})

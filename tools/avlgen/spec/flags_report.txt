@@ -1,0 +1,88 @@
+flags: 261
+tables: 9
+fields: 315
+bindings: 15
+
+== identifier collisions (0)
+
+== multi-bit fields renamed by table generation (3)
+"can_1_connection_state": multi-bit field "CAN1" of "Security State Flags P4" (bit 0) is also used by table "Security state Flags P2", renamed "can_1_connection_state_p4"
+"can_2_connection_state": multi-bit field "CAN2" of "Security State Flags P4" (bit 2) is also used by table "Security state Flags P2", renamed "can_2_connection_state_p4"
+"can_3_connection_state": multi-bit field "CAN3" of "Security State Flags P4" (bit 4) is also used by table "Security state Flags P2", renamed "can_3_connection_state_p4"
+
+== names used twice in one table (0)
+
+== anomalies (0)
+
+== flags present in several tables (54)
+FlagAirConditioning: Control State Flags P2 bit 28; Control State Flags P4 bit 8
+FlagAutomaticRetarder: Control State Flags P2 bit 26; Control State Flags P4 bit 10
+FlagBatteryChargingOn: Security state Flags P2 bit 18; Security State Flags P4 bit 29
+FlagBrushes: Agricultural State Flags P2 bit 40; Utility State Flags P4 bit 4
+FlagCarClosed: Security state Flags P2 bit 28; Security State Flags P4 bit 32
+FlagChargingWirePlugged: Security state Flags P2 bit 19; Security State Flags P4 bit 28
+FlagCruiseControl: Control State Flags P2 bit 25; Control State Flags P4 bit 9
+FlagDippedHeadlights: Control State Flags P2 bit 21; Control State Flags P4 bit 1
+FlagElectricEngineWorking: Security state Flags P2 bit 17; Security State Flags P4 bit 30
+FlagEmulatedAlarmActive: Security state Flags P2 bit 31; Security State Flags P4 bit 34
+FlagEngineCoverOpened: Security state Flags P2 bit 44; Security State Flags P4 bit 27
+FlagEngineWorking: Security state Flags P2 bit 38; Security State Flags P4 bit 11
+FlagESPIndicator: Control State Flags P2 bit 16; Indicator State Flags P4 bit 2
+FlagFactoryAlarmActive: Security state Flags P2 bit 30; Security State Flags P4 bit 33
+FlagFactoryArmed: Security state Flags P2 bit 10; Security State Flags P4 bit 47
+FlagFirstFrontHydraulic: Agricultural State Flags P2 bit 2; Agricultural State Flags P4 bit 12
+FlagFirstRearHydraulic: Agricultural State Flags P2 bit 34; Agricultural State Flags P4 bit 8
+FlagFootbrakeActive: Security state Flags P2 bit 37; Security State Flags P4 bit 19
+FlagFourthFrontHydraulic: Agricultural State Flags P2 bit 50; Agricultural State Flags P4 bit 15
+FlagFourthRearHydraulic: Agricultural State Flags P2 bit 53; Agricultural State Flags P4 bit 11
+FlagFrontFogLights: Control State Flags P2 bit 23; Control State Flags P4 bit 4
+FlagFrontLeftDoorOpened: Security state Flags P2 bit 40; Security State Flags P4 bit 22
+FlagFrontPowerTakeOff: Agricultural State Flags P2 bit 60; Agricultural State Flags P4 bit 18
+FlagFrontRightDoorOpened: Security state Flags P2 bit 41; Security State Flags P4 bit 23
+FlagFrontThreePointHitch: Agricultural State Flags P2 bit 54; Agricultural State Flags P4 bit 16
+FlagFullBeamHeadlights: Control State Flags P2 bit 22; Control State Flags P4 bit 2
+FlagGlowPlugIndicator: Control State Flags P2 bit 17; Indicator State Flags P4 bit 17
+FlagHandbrakeActive: Security state Flags P2 bit 36; Security State Flags P4 bit 18
+FlagHighPressureWasher: Agricultural State Flags P2 bit 44; Utility State Flags P4 bit 7
+FlagIgnitionOn: Security state Flags P2 bit 25; Security State Flags P4 bit 8
+FlagKeyInIgnitionLock: Security state Flags P2 bit 24; Security State Flags P4 bit 9
+FlagManualRetarder: Control State Flags P2 bit 27; Control State Flags P4 bit 11
+FlagParkingLights: Control State Flags P2 bit 20; Control State Flags P4 bit 0
+FlagReadyToDrive: Control State Flags P2 bit 24; Security State Flags P4 bit 13
+FlagRearFogLights: Control State Flags P2 bit 29; Control State Flags P4 bit 3
+FlagRearLeftDoorOpened: Security state Flags P2 bit 42; Security State Flags P4 bit 24
+FlagRearPowerTakeOff: Agricultural State Flags P2 bit 3; Agricultural State Flags P4 bit 19
+FlagRearRightDoorOpened: Security state Flags P2 bit 43; Security State Flags P4 bit 25
+FlagRearThreePointHitch: Agricultural State Flags P2 bit 55; Agricultural State Flags P4 bit 17
+FlagRequestToLockEngine: Security state Flags P2 bit 8; Security State Flags P4 bit 46
+FlagRoofOpened: Security state Flags P2 bit 46; Security State Flags P4 bit 48
+FlagSaltDisperserOn: Agricultural State Flags P2 bit 45; Utility State Flags P4 bit 0
+FlagSecondFrontHydraulic: Agricultural State Flags P2 bit 48; Agricultural State Flags P4 bit 13
+FlagSecondRearHydraulic: Agricultural State Flags P2 bit 51; Agricultural State Flags P4 bit 9
+FlagStatusOfHazardWarningLightsSwitchActive: Security state Flags P2 bit 9; Security State Flags P4 bit 21
+FlagThirdFrontHydraulic: Agricultural State Flags P2 bit 49; Agricultural State Flags P4 bit 14
+FlagThirdRearHydraulic: Agricultural State Flags P2 bit 52; Agricultural State Flags P4 bit 10
+FlagTrunkDoorOpened: Security state Flags P2 bit 45; Security State Flags P4 bit 26
+FlagUnloaderDriveOn: Agricultural State Flags P2 bit 24; Agricultural State Flags P4 bit 26
+FlagUnloadingFromHopper: Agricultural State Flags P2 bit 43; Utility State Flags P4 bit 9
+FlagVacuumCleaner: Agricultural State Flags P2 bit 42; Utility State Flags P4 bit 5
+FlagWaterSupply: Agricultural State Flags P2 bit 41; Utility State Flags P4 bit 6
+FlagWebasto: Security state Flags P2 bit 27; Security State Flags P4 bit 10
+FlagWorkingModeBusiness: Security state Flags P2 bit 20; Security State Flags P4 bit 15
+
+== bindings (15)
+IO 38, param control_state_flags: Control State Flags P2
+IO 39, param agricultural_machinery_flags: Agricultural State Flags P2
+IO 47, param security_state_flags: Security state Flags P2
+IO 123, param control_state_flags: Control State Flags P2
+IO 123, param lvcan_control_state_flags: Control State Flags P2
+IO 124, param agricultural_machinery_flags: Agricultural State Flags P2
+IO 124, param lvcan_agricultural_machinery_flags: Agricultural State Flags P2
+IO 132, param lvcan_security_state_flags: Security state Flags P2
+IO 132, param security_state_flags: Security state Flags P2
+IO 517, param security_state_flags_p_4: Security State Flags P4
+IO 518, param control_state_flags_p_4: Control State Flags P4
+IO 519, param indicator_state_flags_p_4: Indicator State Flags P4
+IO 520, param agricultural_state_flags_p_4: Agricultural State Flags P4
+IO 521, param utility_state_flags_p_4: Utility State Flags P4
+IO 522, param cistern_state_flags_p_4: Cistern State Flags P4
