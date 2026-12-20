@@ -6,6 +6,16 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-20
+
+### Added
+
+- Per-model command support for `ModelFMB130` (63), `ModelFMC150` (45) and `ModelFMM001` (46), from the FMB130, FMC150 and FMM001 pages of the Teltonika wiki. `ModelFMB130` follows the same rule as `ModelFMC125` and `ModelFMC130`. `ModelFMC150` and `ModelFMM001` lack `setdigout`, `cleardigoutprio`, `setigndigout` and the 18 CAN adapter commands (and `ModelFMC150` also `battery`), plus `go2sleep` and `oemreset`.
+
+### Changed
+
+- `Model.Supports`, `Model.Commands` and the typed builders no longer allow all 85 commands for `ModelFMB130`, `ModelFMC150` and `ModelFMM001`; the commands those models do not implement now return `ErrUnsupportedCommand`.
+
 ## [1.2.0] - 2026-12-20
 
 ### Added
@@ -116,7 +126,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - Example TCP receiver under `example/` (its own Go module) that accepts the IMEI
   login, decodes every frame and acknowledges AVL packets.
 
-[unreleased]: https://github.com/layrz-software/teltonika-protocol/compare/v1.2.0...HEAD
+[unreleased]: https://github.com/layrz-software/teltonika-protocol/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/layrz-software/teltonika-protocol/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/layrz-software/teltonika-protocol/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/layrz-software/teltonika-protocol/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/layrz-software/teltonika-protocol/compare/v1.0.1...v1.0.2
