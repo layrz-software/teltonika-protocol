@@ -55,6 +55,18 @@
 //	}
 //	frame, err := p.Encode()
 //
+// # Commands
+//
+// Every GPRS command shares that framing. NewCommand and NewCommandIMEI wrap
+// any command text in a Codec 12 or Codec 14 packet, and ResponseText reads the
+// answer. Catalog lists the 85 commands of the Teltonika wiki, Model.Supports
+// tells which of them a model implements, BuildCommand builds the ones without
+// arguments and CommandBuilder builds the ones with arguments, validated and
+// with the syntax of the model:
+//
+//	text, err := teltonika.NewCommandBuilder(teltonika.ModelFMC640).GetParam(2004)
+//	p, err := teltonika.NewCommand(text)
+//
 // # Wire format
 //
 // Every data frame has the same envelope, all integers big-endian:

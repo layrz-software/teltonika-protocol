@@ -1,5 +1,7 @@
 package teltonika
 
+import "errors"
+
 // protoError is a sentinel protocol error. Every protoError matches ErrBadData
 // under errors.Is, so callers can test for "any malformed input" with one check.
 type protoError string
@@ -39,4 +41,15 @@ var (
 	// ErrInvalidPacket means a Packet cannot be encoded (value out of range,
 	// too many records, unsupported IO value size, ...).
 	ErrInvalidPacket error = protoError("invalid packet")
+)
+
+// Errors of the GPRS command builders. Unlike the sentinels above they do not
+// describe malformed input from a device, so they do not match ErrBadData.
+var (
+	// ErrUnsupportedCommand means the device model does not implement the
+	// command (see Model.Supports).
+	ErrUnsupportedCommand = errors.New("teltonika: command not supported by the model")
+	// ErrCommandNAck means a Codec 14 device refused a command (a TypeNAck
+	// message); see ResponseText.
+	ErrCommandNAck = errors.New("teltonika: command refused by the device (nack)")
 )

@@ -109,6 +109,27 @@ if _, err := conn.Write(frame); err != nil {
 }
 ```
 
+#### Send a typed command
+
+Every GPRS command uses the same Codec 12 frame, so the generic builders take the command text and the typed builders return validated text for the commands that have arguments. The text goes into Codec 12 (`NewCommand`) or Codec 14, addressed by IMEI (`NewCommandIMEI`).
+
+```go
+// An argument-less command, checked against the device model.
+p, err := teltonika.BuildCommand(teltonika.ModelFMB920, teltonika.CmdGetInfo)
+
+// A command with arguments. The builder picks the syntax of the model:
+// odoset takes kilometers on an FMB family model and meters on the FMC640,
+// and the caller always passes meters.
+text, err := teltonika.NewCommandBuilder(teltonika.ModelFMB920).OdoSet(123000) // "odoset:123"
+p, err = teltonika.NewCommand(text)                       // Codec 12
+p, err = teltonika.NewCommandIMEI("352093081452251", text) // Codec 14
+
+// Read the answer as text.
+reply, err := teltonika.ResponseText(answer) // ErrCommandNAck when a Codec 14 device refused
+```
+
+`Model.Supports(cmd)` and `Model.Commands()` say what a model implements (FMC640: 40 commands, FMC125 and FMC130: 63, FMB920 and FMC920: 49, `ModelGeneric`, `ModelAuto` and unlisted models: all 85); a typed builder or `BuildCommand` returns `ErrUnsupportedCommand` for the rest. The catalog (`Catalog`, `Info`) tells the section, the syntax and whether the device answers. See [the Commands wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Commands) for the sources, the per-model table and the argument differences. Responses stay raw text; only `getver` has a parser.
+
 #### Read IO elements
 
 ```go
@@ -197,6 +218,12 @@ When it applies: the table is chosen by AVL ID **and** the `Param` the element r
 | `DecodeAVLSMS`, `EncodeAVLSMS`, `AVLSMS` | Binary SMS with AVL data: AVL array plus an 8-byte big-endian IMEI |
 | `DecodePositionSMS`, `EncodePositionSMS`, `PositionSMS`, `PositionElement`, `NewPositionElement` | Bit-packed 24-position SMS (codec 4) |
 | `ParseGetVer`, `DeviceInfo`, `NewGetVerCommand` | `getver` command and its parsed answer |
+| `NewCommand`, `NewCommandIMEI`, `ResponseText` | Generic Codec 12 / Codec 14 command packets and the text of an answer |
+| `Command`, `Cmd...`, `CommandGroup`, `CommandInfo`, `Catalog`, `Info` | Catalog of the 85 GPRS commands: wire name, section, syntax, response |
+| `Model.Supports`, `Model.Commands` | Which commands a model implements |
+| `BuildCommand`, `BuildCommandIMEI`, `CommandText` | Argument-less catalog commands, checked against the model |
+| `CommandBuilder`, `NewCommandBuilder` | Typed, model-aware builders for the commands with arguments (`ReadIO`, `GetParam`, `SetParam`, `Flush`, `SetDigOut`, `OdoSet`, ...) |
+| `ErrUnsupportedCommand`, `ErrCommandNAck` | Command not available on the model; Codec 14 NAck |
 | `CRC16(data)` | CRC-16/IBM used by every data frame |
 | `DefaultMaxFrame` | Default maximum frame size |
 | `ErrBadData` and the specific `Err...` sentinels | Typed errors |
@@ -295,6 +322,8 @@ If the page moves again, `make wiki-search-flags` (`go run . search -fetch -out 
 ## Documentation
 
 The API reference is available on [pkg.go.dev](https://pkg.go.dev/github.com/layrz-software/teltonika-protocol).
+
+The GPRS command catalog, its sources and the per-model support are described in [the Commands wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Commands). The models tested on real devices are listed in the [Compatibility list](https://github.com/layrz-software/teltonika-protocol/wiki/Compatibility-list).
 
 The protocol specification is the Teltonika wiki: <https://wiki.teltonika-gps.com/view/Teltonika_Data_Sending_Protocols>
 
