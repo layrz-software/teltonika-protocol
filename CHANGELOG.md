@@ -16,7 +16,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - `CommandBuilder` (`NewCommandBuilder(model)`): typed, validated and model-aware builders that return the command text for either codec: `ReadIO`, `GetParam`, `SetParam`, `Flush`, `SetDigOut`, `SetIgnDigOut`, `ClearDigOutPrio`, `OdoSet`, `GetIMEICCID`, `OnDemandTracking`, `BTGetList`, `BTVisible`, `BTRelease`, `BTUnpair`, `SetKey`, `DelKey`, `BBRead`, `BBInfo`, `LVCANSetProg`, `LVCANSimpleTacho`, `LVCANClear`, `LVCANSettingSet`, `LVCANSettingGet`, `OBDOEMDataSourceGet` and `OBDOEMDataSourceSet`.
 - `ErrUnsupportedCommand` and `ErrCommandNAck`.
 - The [Commands wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Commands): sources, command sets, per-model table, argument differences and firmware minimums.
-- The [Compatibility list wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Compatibility-list): the models tested so far (FMC640, FMC920, FMC125, FMB920, FMC130 and generic), with a disclaimer that the library follows the official Teltonika wiki and is virtually compatible with every Teltonika model.
+- The [Compatibility list wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Compatibility-list): FMC640, FMC920, FMC130 and FMC150 verified on real devices, RUTX12 tested with partial results, and a disclaimer that the library follows the official Teltonika wiki and is virtually compatible with every Teltonika model.
 - The [How to implement wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/How-to-implement): a simple TCP or UDP server with the decoders.
 
 ## [1.1.0] - 2026-12-17
