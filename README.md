@@ -323,7 +323,7 @@ If the page moves again, `make wiki-search-flags` (`go run . search -fetch -out 
 
 The API reference is available on [pkg.go.dev](https://pkg.go.dev/github.com/layrz-software/teltonika-protocol).
 
-The GPRS command catalog, its sources and the per-model support are described in [the Commands wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Commands).
+The GPRS command catalog, its sources and the per-model support are described in [the Commands wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Commands). The models tested on real devices are listed in the [Compatibility list](https://github.com/layrz-software/teltonika-protocol/wiki/Compatibility-list).
 
 The protocol specification is the Teltonika wiki: <https://wiki.teltonika-gps.com/view/Teltonika_Data_Sending_Protocols>
 
