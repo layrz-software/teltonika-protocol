@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- GPRS command catalog: the `Command` type with 85 `Cmd...` constants, `CommandGroup`, `CommandInfo` (`Syntax`, `RequiresArgs`, `HasResponse`), `Catalog` and `Info`, from the Teltonika wiki pages of the FMC640 and the FMB family.
+- `Model.Supports` and `Model.Commands`: per-model command support for `ModelFMC640` (40), `ModelFMC125` and `ModelFMC130` (63), `ModelFMB920` and `ModelFMC920` (49). `ModelGeneric`, `ModelAuto` and unlisted models allow all 85.
+- Generic builders `NewCommand` (Codec 12) and `NewCommandIMEI` (Codec 14), `ResponseText`, and `BuildCommand`, `BuildCommandIMEI` and `CommandText` for argument-less commands.
+- `CommandBuilder` (`NewCommandBuilder(model)`): typed, validated and model-aware builders that return the command text for either codec: `ReadIO`, `GetParam`, `SetParam`, `Flush`, `SetDigOut`, `SetIgnDigOut`, `ClearDigOutPrio`, `OdoSet`, `GetIMEICCID`, `OnDemandTracking`, `BTGetList`, `BTVisible`, `BTRelease`, `BTUnpair`, `SetKey`, `DelKey`, `BBRead`, `BBInfo`, `LVCANSetProg`, `LVCANSimpleTacho`, `LVCANClear`, `LVCANSettingSet`, `LVCANSettingGet`, `OBDOEMDataSourceGet` and `OBDOEMDataSourceSet`.
+- `ErrUnsupportedCommand` and `ErrCommandNAck`.
+- The [Commands wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Commands): sources, command sets, per-model table, argument differences and firmware minimums.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
