@@ -6,6 +6,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-20
+
 ### Added
 
 - GPRS command catalog: the `Command` type with 85 `Cmd...` constants, `CommandGroup`, `CommandInfo` (`Syntax`, `RequiresArgs`, `HasResponse`), `Catalog` and `Info`, from the Teltonika wiki pages of the FMC640 and the FMB family.
@@ -14,6 +16,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - `CommandBuilder` (`NewCommandBuilder(model)`): typed, validated and model-aware builders that return the command text for either codec: `ReadIO`, `GetParam`, `SetParam`, `Flush`, `SetDigOut`, `SetIgnDigOut`, `ClearDigOutPrio`, `OdoSet`, `GetIMEICCID`, `OnDemandTracking`, `BTGetList`, `BTVisible`, `BTRelease`, `BTUnpair`, `SetKey`, `DelKey`, `BBRead`, `BBInfo`, `LVCANSetProg`, `LVCANSimpleTacho`, `LVCANClear`, `LVCANSettingSet`, `LVCANSettingGet`, `OBDOEMDataSourceGet` and `OBDOEMDataSourceSet`.
 - `ErrUnsupportedCommand` and `ErrCommandNAck`.
 - The [Commands wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Commands): sources, command sets, per-model table, argument differences and firmware minimums.
+- The [Compatibility list wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Compatibility-list): the models tested so far (FMC640, FMC920, FMC125, FMB920, FMC130 and generic), with a disclaimer that the library follows the official Teltonika wiki and is virtually compatible with every Teltonika model.
+- The [How to implement wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/How-to-implement): a simple TCP or UDP server with the decoders.
 
 ## [1.1.0] - 2026-12-17
 
@@ -111,3 +115,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - Typed errors that all match `ErrBadData`.
 - Example TCP receiver under `example/` (its own Go module) that accepts the IMEI
   login, decodes every frame and acknowledges AVL packets.
+
+[unreleased]: https://github.com/layrz-software/teltonika-protocol/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/layrz-software/teltonika-protocol/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/layrz-software/teltonika-protocol/compare/v1.0.2...v1.1.0
+[1.0.2]: https://github.com/layrz-software/teltonika-protocol/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/layrz-software/teltonika-protocol/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/layrz-software/teltonika-protocol/releases/tag/v1.0.0
