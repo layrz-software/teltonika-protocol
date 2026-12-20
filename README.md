@@ -128,7 +128,7 @@ p, err = teltonika.NewCommandIMEI("352093081452251", text) // Codec 14
 reply, err := teltonika.ResponseText(answer) // ErrCommandNAck when a Codec 14 device refused
 ```
 
-`Model.Supports(cmd)` and `Model.Commands()` say what a model implements (FMC640: 40 commands, FMC125 and FMC130: 63, FMB920 and FMC920: 49, `ModelGeneric`, `ModelAuto` and unlisted models: all 85); a typed builder or `BuildCommand` returns `ErrUnsupportedCommand` for the rest. The catalog (`Catalog`, `Info`) tells the section, the syntax and whether the device answers. See [the Commands wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Commands) for the sources, the per-model table and the argument differences. Responses stay raw text; only `getver` has a parser.
+`Model.Supports(cmd)` and `Model.Commands()` say what a model implements (FMC640: 40 commands, FMB130, FMC125 and FMC130: 63, FMC150: 45, FMM001: 46, FMB920 and FMC920: 49, `ModelGeneric`, `ModelAuto` and unlisted models: all 85); a typed builder or `BuildCommand` returns `ErrUnsupportedCommand` for the rest. The catalog (`Catalog`, `Info`) tells the section, the syntax and whether the device answers. See [the Commands wiki page](https://github.com/layrz-software/teltonika-protocol/wiki/Commands) for the sources, the per-model table and the argument differences. Responses stay raw text; only `getver` has a parser.
 
 #### Read IO elements
 

@@ -1,12 +1,19 @@
 package teltonika
 
 // Supports reports whether a device of this model implements cmd, according to
-// the command pages of the Teltonika wiki:
+// the command pages of the Teltonika wiki (the FMB130, FMC150 and FMM001 pages
+// render the FMB family set, filtered by the hardware list of each command):
 //
 //   - ModelFMC640 implements the FMC640 set (40 commands).
-//   - ModelFMC125 and ModelFMC130 implement the FMB family set (69) minus
-//     go2sleep, oemreset, lvcansetting, lvcanrefresh, lvcanreset and lvcancheck
-//     (63 commands).
+//   - ModelFMB130, ModelFMC125 and ModelFMC130 implement the FMB family set (69)
+//     minus go2sleep, oemreset, lvcansetting, lvcanrefresh, lvcanreset and
+//     lvcancheck (63 commands).
+//   - ModelFMC150 implements the FMB family set minus setdigout,
+//     cleardigoutprio, setigndigout, battery, the 18 CAN adapter commands,
+//     go2sleep and oemreset (45 commands).
+//   - ModelFMM001 implements the FMB family set minus setdigout,
+//     cleardigoutprio, setigndigout, the 18 CAN adapter commands, go2sleep and
+//     oemreset (46 commands).
 //   - ModelFMB920 and ModelFMC920 implement the FMB family set minus the 18 CAN
 //     adapter commands, go2sleep and oemreset (49 commands).
 //   - Any other model, ModelGeneric and ModelAuto included, is treated as
@@ -39,12 +46,30 @@ func supports(m Model, info CommandInfo) bool {
 	switch m {
 	case ModelFMC640:
 		return info.fam&famFMC640 != 0
-	case ModelFMC125, ModelFMC130:
+	case ModelFMB130, ModelFMC125, ModelFMC130:
 		if info.fam&famFMB == 0 {
 			return false
 		}
 		switch info.Command {
 		case CmdGo2Sleep, CmdOEMReset, CmdLVCANSetting, CmdLVCANRefresh, CmdLVCANReset, CmdLVCANCheck:
+			return false
+		}
+		return true
+	case ModelFMC150:
+		if info.fam&famFMB == 0 || info.Group == GroupCAN {
+			return false
+		}
+		switch info.Command {
+		case CmdSetDigOut, CmdClearDigOutPrio, CmdSetIgnDigOut, CmdBattery, CmdGo2Sleep, CmdOEMReset:
+			return false
+		}
+		return true
+	case ModelFMM001:
+		if info.fam&famFMB == 0 || info.Group == GroupCAN {
+			return false
+		}
+		switch info.Command {
+		case CmdSetDigOut, CmdClearDigOutPrio, CmdSetIgnDigOut, CmdGo2Sleep, CmdOEMReset:
 			return false
 		}
 		return true
